@@ -159,7 +159,7 @@ export function Player() {
       const distanceToBall = newPosition.distanceTo(ballPosition);
       if (distanceToBall < 2) {
         console.log("Picking up ball");
-        setHasBall(true);
+        setHasBall(true, "player");
         playHit();
       }
     }

@@ -11,7 +11,8 @@ export function GameUI() {
     restartGame,
     canScore,
     hasBall,
-    ruckActive
+    ruckActive,
+    ballCarrier
   } = useRugby();
   const { toggleMute, isMuted } = useAudio();
 
@@ -92,6 +93,11 @@ export function GameUI() {
         {ruckActive && (
           <div className="text-sm mt-2 text-orange-400 font-bold">
             RUCK ACTIVE - Wait for ball to emerge
+          </div>
+        )}
+        {ballCarrier && ballCarrier !== "player" && (
+          <div className="text-sm mt-2 text-red-400 font-bold">
+            Ball Carrier: {ballCarrier} ({ballCarrier.includes("home") ? "YOUR TEAM" : "OPPONENT"})
           </div>
         )}
       </div>

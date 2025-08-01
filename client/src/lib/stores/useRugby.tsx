@@ -24,6 +24,7 @@ interface RugbyState {
   // Ball state
   ballPosition: THREE.Vector3;
   hasBall: boolean;
+  ballCarrier: string | null; // Track who has the ball
   
   // Try scoring state
   canScore: boolean;
@@ -40,7 +41,7 @@ interface RugbyState {
   restartGame: () => void;
   setPlayerPosition: (position: THREE.Vector3) => void;
   setBallPosition: (position: THREE.Vector3) => void;
-  setHasBall: (has: boolean) => void;
+  setHasBall: (has: boolean, carrier?: string) => void;
   updateTimer: (delta: number) => void;
   scorePoints: (team: "home" | "away", points: number) => void;
   incrementStat: (stat: keyof PlayerStats) => void;
@@ -67,6 +68,7 @@ export const useRugby = create<RugbyState>()(
     
     ballPosition: new THREE.Vector3(-38, 0.5, 0),
     hasBall: true,
+    ballCarrier: "player",
     canScore: false,
     lastTryTime: 0,
     ruckActive: false,
@@ -85,6 +87,7 @@ export const useRugby = create<RugbyState>()(
       playerPosition: new THREE.Vector3(-40, 1, 0),
       ballPosition: new THREE.Vector3(-38, 0.5, 0),
       hasBall: true,
+      ballCarrier: "player",
       canScore: false,
       lastTryTime: 0,
       ruckActive: false,
@@ -102,18 +105,18 @@ export const useRugby = create<RugbyState>()(
       set({ playerPosition: position });
       
       // Check if player is in try zone and can score
-      const { canScore } = get();
-      if (position.x > 45 && !canScore) {
+      const { canScore, ballCarrier } = get();
+      if (position.x > 45 && !canScore && ballCarrier === "player") {
         set({ canScore: true });
         console.log("In try zone! Press E to score a try!");
-      } else if (position.x <= 45 && canScore) {
+      } else if ((position.x <= 45 || ballCarrier !== "player") && canScore) {
         set({ canScore: false });
       }
     },
     
     setBallPosition: (position) => set({ ballPosition: position }),
     
-    setHasBall: (has) => set({ hasBall: has }),
+    setHasBall: (has, carrier) => set({ hasBall: has, ballCarrier: carrier || null }),
     
     updateTimer: (delta) => {
       const { gameTimer, gameState } = get();
@@ -174,7 +177,8 @@ export const useRugby = create<RugbyState>()(
           ruckActive: true, 
           ruckPosition: position.clone(),
           ruckTimer: 0,
-          hasBall: false // Ball goes into ruck
+          hasBall: false, // Ball goes into ruck
+          ballCarrier: null
         });
         console.log("RUCK FORMED!");
       } else {

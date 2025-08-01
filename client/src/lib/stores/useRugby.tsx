@@ -29,6 +29,11 @@ interface RugbyState {
   canScore: boolean;
   lastTryTime: number;
   
+  // Ruck state
+  ruckActive: boolean;
+  ruckPosition: THREE.Vector3;
+  ruckTimer: number;
+  
   // Actions
   startGame: () => void;
   endGame: () => void;
@@ -41,6 +46,8 @@ interface RugbyState {
   incrementStat: (stat: keyof PlayerStats) => void;
   setCanScore: (canScore: boolean) => void;
   attemptTry: () => boolean;
+  setRuckActive: (active: boolean, position?: THREE.Vector3) => void;
+  updateRuck: (delta: number) => void;
 }
 
 export const useRugby = create<RugbyState>()(
@@ -62,6 +69,9 @@ export const useRugby = create<RugbyState>()(
     hasBall: true,
     canScore: false,
     lastTryTime: 0,
+    ruckActive: false,
+    ruckPosition: new THREE.Vector3(0, 0, 0),
+    ruckTimer: 0,
     
     startGame: () => set({ gameState: "playing" }),
     
@@ -77,6 +87,9 @@ export const useRugby = create<RugbyState>()(
       hasBall: true,
       canScore: false,
       lastTryTime: 0,
+      ruckActive: false,
+      ruckPosition: new THREE.Vector3(0, 0, 0),
+      ruckTimer: 0,
       playerStats: {
         tries: 0,
         kicks: 0,
@@ -153,6 +166,44 @@ export const useRugby = create<RugbyState>()(
         return true;
       }
       return false;
+    },
+    
+    setRuckActive: (active, position) => {
+      if (active && position) {
+        set({ 
+          ruckActive: true, 
+          ruckPosition: position.clone(),
+          ruckTimer: 0,
+          hasBall: false // Ball goes into ruck
+        });
+        console.log("RUCK FORMED!");
+      } else {
+        set({ ruckActive: false, ruckTimer: 0 });
+      }
+    },
+    
+    updateRuck: (delta) => {
+      const { ruckActive, ruckTimer } = get();
+      if (ruckActive) {
+        const newTimer = ruckTimer + delta;
+        set({ ruckTimer: newTimer });
+        
+        // Ruck lasts 3-5 seconds
+        if (newTimer > 3 + Math.random() * 2) {
+          // Ball emerges from ruck
+          const { ruckPosition } = get();
+          set({
+            ruckActive: false,
+            ruckTimer: 0,
+            ballPosition: new THREE.Vector3(
+              ruckPosition.x - 2, // Ball comes out behind ruck
+              0.5,
+              ruckPosition.z
+            )
+          });
+          console.log("Ball out of ruck!");
+        }
+      }
     },
   }))
 );

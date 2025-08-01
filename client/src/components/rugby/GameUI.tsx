@@ -10,7 +10,8 @@ export function GameUI() {
     awayScore,
     restartGame,
     canScore,
-    hasBall
+    hasBall,
+    ruckActive
   } = useRugby();
   const { toggleMute, isMuted } = useAudio();
 
@@ -88,6 +89,11 @@ export function GameUI() {
         <div className="text-xs mt-2 text-gray-300">
           Get to the try zone with the ball to score!
         </div>
+        {ruckActive && (
+          <div className="text-sm mt-2 text-orange-400 font-bold">
+            RUCK ACTIVE - Wait for ball to emerge
+          </div>
+        )}
       </div>
 
       {/* Game Over Screen */}

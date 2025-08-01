@@ -5,14 +5,14 @@ import * as THREE from "three";
 
 export function Ball() {
   const meshRef = useRef<THREE.Mesh>(null);
-  const { ballPosition, setBallPosition, hasBall } = useRugby();
+  const { ballPosition, setBallPosition, hasBall, ruckActive } = useRugby();
   const velocity = useRef(new THREE.Vector3(0, 0, 0));
   const gravity = -15;
   const bounce = 0.6;
   const friction = 0.95;
 
   useFrame((state, delta) => {
-    if (!meshRef.current || hasBall) return;
+    if (!meshRef.current || hasBall || ruckActive) return;
 
     // Apply gravity
     velocity.current.y += gravity * delta;
@@ -79,7 +79,7 @@ export function Ball() {
     }
   }, [ballPosition, hasBall]);
 
-  if (hasBall) return null;
+  if (hasBall || ruckActive) return null;
 
   return (
     <mesh ref={meshRef} position={[ballPosition.x, ballPosition.y, ballPosition.z]} castShadow>

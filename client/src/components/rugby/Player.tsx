@@ -19,7 +19,7 @@ enum Controls {
 
 export function Player() {
   const meshRef = useRef<THREE.Mesh>(null);
-  const { playerPosition, setPlayerPosition, ballPosition, setBallPosition, hasBall, setHasBall, playerStats, canScore, attemptTry } = useRugby();
+  const { playerPosition, setPlayerPosition, ballPosition, setBallPosition, hasBall, setHasBall, playerStats, canScore, attemptTry, ruckActive, updateRuck } = useRugby();
   const { playHit, playSuccess } = useAudio();
   const [, getKeys] = useKeyboardControls<Controls>();
 
@@ -30,6 +30,12 @@ export function Player() {
 
   useFrame((state, delta) => {
     if (!meshRef.current) return;
+
+    // Update ruck timer
+    updateRuck(delta);
+    
+    // Can't move during ruck
+    if (ruckActive) return;
 
     const keys = getKeys();
     const speed = keys.sprint ? 8 : 5;

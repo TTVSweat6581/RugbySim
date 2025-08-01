@@ -14,7 +14,7 @@ interface AIPlayerProps {
 
 export function AIPlayer({ id, position, team, color, rugbyNumber }: AIPlayerProps) {
   const meshRef = useRef<THREE.Mesh>(null);
-  const { playerPosition, ballPosition, hasBall, setBallPosition, setHasBall } = useRugby();
+  const { playerPosition, ballPosition, hasBall, setBallPosition, setHasBall, setRuckActive, ruckActive, ruckPosition } = useRugby();
   
   // Get rugby-specific skills if position number is provided
   const rugbySkills = useMemo(() => {
@@ -155,7 +155,7 @@ export function AIPlayer({ id, position, team, color, rugbyNumber }: AIPlayerPro
     meshRef.current.position.copy(aiPosition.current);
     
     // AI can catch the ball if it's close enough and on the same team as the player
-    if (!hasBall && team === "player") {
+    if (!hasBall && !ruckActive && team === "player") {
       const distanceToBall = aiPosition.current.distanceTo(ballPosition);
       if (distanceToBall < 2 && ballPosition.y < 2) {
         console.log(`AI ${id} caught the ball!`);
@@ -165,6 +165,23 @@ export function AIPlayer({ id, position, team, color, rugbyNumber }: AIPlayerPro
           aiPosition.current.y + 1,
           aiPosition.current.z
         ));
+      }
+    }
+    
+    // Opponent AI can tackle the player
+    if (team === "opponent" && hasBall) {
+      const distanceToPlayer = aiPosition.current.distanceTo(playerPosition);
+      if (distanceToPlayer < 2 && Math.random() < 0.02) { // 2% chance per frame when close
+        console.log(`${id} tackles the player!`);
+        setRuckActive(true, playerPosition.clone());
+      }
+    }
+    
+    // Move towards ruck if active
+    if (ruckActive) {
+      const distanceToRuck = aiPosition.current.distanceTo(ruckPosition);
+      if (distanceToRuck > 3) {
+        targetPosition.current.copy(ruckPosition);
       }
     }
   });

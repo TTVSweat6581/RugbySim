@@ -60,8 +60,22 @@ export function Ball() {
   useEffect(() => {
     if (!hasBall && meshRef.current) {
       const currentPos = meshRef.current.position;
-      const newVel = ballPosition.clone().sub(currentPos).multiplyScalar(5);
-      velocity.current.copy(newVel);
+      const direction = ballPosition.clone().sub(currentPos);
+      
+      // Calculate velocity based on distance and add realistic arc
+      const distance = direction.length();
+      if (distance > 0.1) {
+        direction.normalize();
+        
+        // Scale velocity based on distance for more realistic physics
+        const speed = Math.min(distance * 3, 15); // Cap maximum speed
+        velocity.current.copy(direction.multiplyScalar(speed));
+        
+        // Add extra upward velocity for passes
+        if (ballPosition.y > currentPos.y) {
+          velocity.current.y += 2;
+        }
+      }
     }
   }, [ballPosition, hasBall]);
 

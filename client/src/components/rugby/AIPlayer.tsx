@@ -12,7 +12,7 @@ interface AIPlayerProps {
 
 export function AIPlayer({ id, position, team, color }: AIPlayerProps) {
   const meshRef = useRef<THREE.Mesh>(null);
-  const { playerPosition, ballPosition, hasBall } = useRugby();
+  const { playerPosition, ballPosition, hasBall, setBallPosition, setHasBall } = useRugby();
   
   // Pre-calculate random behavior to avoid re-rendering issues
   const behaviorParams = useMemo(() => ({
@@ -81,6 +81,20 @@ export function AIPlayer({ id, position, team, color }: AIPlayerProps) {
     aiPosition.current.z = Math.max(-28, Math.min(28, aiPosition.current.z));
     
     meshRef.current.position.copy(aiPosition.current);
+    
+    // AI can catch the ball if it's close enough and on the same team as the player
+    if (!hasBall && team === "player") {
+      const distanceToBall = aiPosition.current.distanceTo(ballPosition);
+      if (distanceToBall < 2 && ballPosition.y < 2) {
+        console.log(`AI ${id} caught the ball!`);
+        setHasBall(true);
+        setBallPosition(new THREE.Vector3(
+          aiPosition.current.x,
+          aiPosition.current.y + 1,
+          aiPosition.current.z
+        ));
+      }
+    }
   });
 
   return (

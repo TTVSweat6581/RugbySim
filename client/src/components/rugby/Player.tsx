@@ -82,19 +82,40 @@ export function Player() {
     // Actions
     const currentTime = state.clock.elapsedTime;
 
-    // Pass
+    // Pass - now passes in the direction the player is moving
     if (keys.pass && hasBall && currentTime - lastPassTime.current > 0.5) {
       console.log("Passing ball");
-      const passDirection = new THREE.Vector3(1, 0.5, 0).normalize();
+      
+      // Calculate pass direction based on player movement or forward by default
+      let passDirection = new THREE.Vector3();
+      
+      if (velocity.current.length() > 0.1) {
+        // Pass in the direction of movement
+        passDirection.copy(velocity.current).normalize();
+      } else {
+        // Default forward pass
+        passDirection.set(1, 0, 0);
+      }
+      
+      // Add slight upward arc for realistic passing
+      passDirection.y = 0.3;
+      passDirection.normalize();
+      
+      // Launch ball with more power and arc
       const newBallPos = new THREE.Vector3(
-        newPosition.x + passDirection.x * 5,
-        newPosition.y + passDirection.y * 3,
-        newPosition.z + passDirection.z * 5
+        newPosition.x + passDirection.x * 8,
+        newPosition.y + passDirection.y * 4,
+        newPosition.z + passDirection.z * 8
       );
+      
       setBallPosition(newBallPos);
       setHasBall(false);
       playHit();
       lastPassTime.current = currentTime;
+      
+      // Update pass statistics
+      const { incrementStat } = useRugby.getState();
+      incrementStat('passes');
     }
 
     // Kick
@@ -124,9 +145,19 @@ export function Player() {
   });
 
   return (
-    <mesh ref={meshRef} position={[playerPosition.x, playerPosition.y, playerPosition.z]} castShadow>
-      <boxGeometry args={[1.5, 2, 0.8]} />
-      <meshLambertMaterial color={hasBall ? "#00ff00" : "#0066ff"} />
-    </mesh>
+    <group ref={meshRef} position={[playerPosition.x, playerPosition.y, playerPosition.z]}>
+      <mesh castShadow>
+        <boxGeometry args={[1.5, 2, 0.8]} />
+        <meshLambertMaterial color={hasBall ? "#00ff00" : "#0066ff"} />
+      </mesh>
+      
+      {/* Ball carrier indicator */}
+      {hasBall && (
+        <mesh position={[0, 2.5, 0]}>
+          <sphereGeometry args={[0.2]} />
+          <meshLambertMaterial color="#ffff00" emissive="#ffff00" emissiveIntensity={0.3} />
+        </mesh>
+      )}
+    </group>
   );
 }

@@ -76,9 +76,12 @@ export function GameUI() {
         <div className="text-sm space-y-1">
           <div>WASD / Arrows: Move</div>
           <div>Space: Sprint</div>
-          <div>J: Pass</div>
+          <div className="text-green-400">J: Pass Ball (directional)</div>
           <div>K: Kick</div>
           <div>L: Tackle</div>
+        </div>
+        <div className="text-xs mt-2 text-gray-300">
+          Pass direction follows movement!
         </div>
       </div>
 

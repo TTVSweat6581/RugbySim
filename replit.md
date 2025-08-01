@@ -2,6 +2,12 @@
 
 This is a 3D rugby game built with React Three Fiber and TypeScript. The project features an immersive rugby experience with 3D graphics, physics simulation, AI opponents, and audio feedback. Players can move around a rugby field, control the ball, compete against AI players, and score tries in a full rugby game simulation.
 
+## Recent Changes
+- **Game Mode System**: Added main menu with Quick Match (5 min) and Tournament (5 matches, 3 min each) options
+- **Auto-Reset on Try**: Game automatically resets positions after scoring a try, keeping scores intact
+- **Tournament Progress**: Track wins/losses through 5 matches against different teams with final championship screen
+- **Enhanced UI**: Added countdown timers, match progress displays, and reset notifications
+
 # User Preferences
 
 Preferred communication style: Simple, everyday language.

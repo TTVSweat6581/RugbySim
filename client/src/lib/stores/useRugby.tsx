@@ -29,6 +29,7 @@ interface RugbyState {
   homeScore: number;
   awayScore: number;
   tournament: TournamentState;
+  resetMessage: string; // Message to show during reset
   
   // Player state
   playerPosition: THREE.Vector3;
@@ -85,6 +86,7 @@ export const useRugby = create<RugbyState>()(
       tournamentComplete: false,
       opponentNames: ["England", "France", "Ireland", "Scotland", "Wales"],
     },
+    resetMessage: "",
     
     playerPosition: new THREE.Vector3(-40, 1, 0),
     playerStats: {
@@ -179,7 +181,7 @@ export const useRugby = create<RugbyState>()(
     setCanScore: (canScore) => set({ canScore }),
     
     attemptTry: () => {
-      const { canScore, hasBall, playerPosition, lastTryTime } = get();
+      const { canScore, hasBall, playerPosition, lastTryTime, gameMode } = get();
       const currentTime = Date.now();
       
       // Check if player can score (in try zone, has ball, and cooldown passed)
@@ -193,7 +195,38 @@ export const useRugby = create<RugbyState>()(
             tries: state.playerStats.tries + 1,
           },
         }));
-        console.log("TRY SCORED! +5 points");
+        console.log("TRY SCORED! +5 points - Game resetting...");
+        
+        // Show reset message
+        set({ resetMessage: "TRY SCORED! Resetting in 3..." });
+        
+        // Countdown and reset
+        setTimeout(() => set({ resetMessage: "2..." }), 500);
+        setTimeout(() => set({ resetMessage: "1..." }), 1000);
+        setTimeout(() => {
+          const currentState = get();
+          set({
+            gameState: "ready",
+            gameTimer: 0,
+            playerPosition: new THREE.Vector3(-40, 1, 0),
+            ballPosition: new THREE.Vector3(-38, 0.5, 0),
+            hasBall: true,
+            ballCarrier: "player",
+            canScore: false,
+            ruckActive: false,
+            ruckPosition: new THREE.Vector3(0, 0, 0),
+            ruckTimer: 0,
+            resetMessage: "",
+            // Keep the current scores and game mode
+            gameMode: currentState.gameMode,
+            matchDuration: currentState.matchDuration,
+            homeScore: currentState.homeScore,
+            awayScore: currentState.awayScore,
+            tournament: currentState.tournament,
+            playerStats: currentState.playerStats
+          });
+        }, 1500); // 1.5 second delay to show the score
+        
         return true;
       }
       return false;

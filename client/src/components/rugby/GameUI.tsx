@@ -16,7 +16,8 @@ export function GameUI() {
     ruckActive,
     ballCarrier,
     tournament,
-    setGameMode
+    setGameMode,
+    resetMessage
   } = useRugby();
   const { toggleMute, isMuted } = useAudio();
 
@@ -143,6 +144,16 @@ export function GameUI() {
           </div>
           <div className="text-xs">
             vs {tournament.opponentNames[tournament.currentMatch - 1]} | Record: {tournament.wins}-{tournament.losses}
+          </div>
+        </div>
+      )}
+      
+      {/* Reset Message */}
+      {resetMessage && (
+        <div className="absolute inset-0 bg-black/50 flex items-center justify-center pointer-events-none">
+          <div className="bg-green-600 text-white p-8 rounded-lg text-center">
+            <div className="text-4xl font-bold mb-2">🏉</div>
+            <div className="text-2xl font-bold">{resetMessage}</div>
           </div>
         </div>
       )}

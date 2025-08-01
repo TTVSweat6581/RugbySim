@@ -6,6 +6,18 @@ import { AIPlayer } from "./AIPlayer";
 import { Camera } from "./Camera";
 import { useRugby } from "../../lib/stores/useRugby";
 import { useAudio } from "../../lib/stores/useAudio";
+import { getPositionForNumber } from "../../lib/rugbyPositions";
+
+// Helper functions to get initial positions
+function getHomePositionForNumber(number: number): [number, number, number] {
+  const pos = getPositionForNumber(number, "home");
+  return [pos.x, pos.y, pos.z];
+}
+
+function getAwayPositionForNumber(number: number): [number, number, number] {
+  const pos = getPositionForNumber(number, "away");
+  return [pos.x, pos.y, pos.z];
+}
 
 export function GameScene() {
   const { gameState, startGame } = useRugby();
@@ -47,39 +59,29 @@ export function GameScene() {
       <Player />
       <Ball />
       
-      {/* AI Players */}
-      <AIPlayer 
-        id="ai1" 
-        position={[10, 0, 0]} 
-        team="opponent" 
-        color="#ff0000"
-      />
-      <AIPlayer 
-        id="ai2" 
-        position={[15, 0, -5]} 
-        team="opponent" 
-        color="#ff0000"
-      />
-      <AIPlayer 
-        id="ai3" 
-        position={[8, 0, 5]} 
-        team="opponent" 
-        color="#ff0000"
-      />
+      {/* Home Team (Player's Team) - 14 AI teammates */}
+      {[1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14].map(number => (
+        <AIPlayer
+          key={`home-${number}`}
+          id={`home-${number}`}
+          position={getHomePositionForNumber(number)}
+          team="player"
+          color="#0066ff"
+          rugbyNumber={number}
+        />
+      ))}
       
-      {/* Teammate AI */}
-      <AIPlayer 
-        id="teammate1" 
-        position={[-5, 0, -3]} 
-        team="player" 
-        color="#0000ff"
-      />
-      <AIPlayer 
-        id="teammate2" 
-        position={[-8, 0, 3]} 
-        team="player" 
-        color="#0000ff"
-      />
+      {/* Away Team (Opponents) - 15 AI players */}
+      {[1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15].map(number => (
+        <AIPlayer
+          key={`away-${number}`}
+          id={`away-${number}`}
+          position={getAwayPositionForNumber(number)}
+          team="opponent"
+          color="#ff0000"
+          rugbyNumber={number}
+        />
+      ))}
 
       <Camera />
     </>

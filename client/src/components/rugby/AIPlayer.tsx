@@ -1,6 +1,7 @@
 import { useRef, useMemo } from "react";
 import { useFrame } from "@react-three/fiber";
 import { useRugby } from "../../lib/stores/useRugby";
+import { getSkillsForPosition } from "../../lib/rugbyPositions";
 import * as THREE from "three";
 
 interface AIPlayerProps {
@@ -8,19 +9,29 @@ interface AIPlayerProps {
   position: [number, number, number];
   team: "player" | "opponent";
   color: string;
+  rugbyNumber?: number;
 }
 
-export function AIPlayer({ id, position, team, color }: AIPlayerProps) {
+export function AIPlayer({ id, position, team, color, rugbyNumber }: AIPlayerProps) {
   const meshRef = useRef<THREE.Mesh>(null);
   const { playerPosition, ballPosition, hasBall, setBallPosition, setHasBall } = useRugby();
   
-  // Pre-calculate random behavior to avoid re-rendering issues
+  // Get rugby-specific skills if position number is provided
+  const rugbySkills = useMemo(() => {
+    if (rugbyNumber) {
+      return getSkillsForPosition(rugbyNumber);
+    }
+    return { speed: 5, strength: 5, passing: 5, kicking: 5, lineout: 5, scrum: 5 };
+  }, [rugbyNumber]);
+  
+  // Pre-calculate behavior based on rugby position
   const behaviorParams = useMemo(() => ({
-    speed: 2 + Math.random() * 2,
-    aggressiveness: Math.random(),
-    wanderRadius: 5 + Math.random() * 10,
-    reactionTime: 0.5 + Math.random() * 1,
-  }), []);
+    speed: (rugbySkills.speed / 10) * 3 + 1, // Scale to reasonable game speed
+    aggressiveness: rugbySkills.strength / 10,
+    passingSkill: rugbySkills.passing / 10,
+    reactionTime: 0.3 + (1 - rugbySkills.speed / 10) * 0.7,
+    positionRole: rugbyNumber && rugbyNumber <= 8 ? "forward" : "back",
+  }), [rugbySkills, rugbyNumber]);
 
   const aiPosition = useRef(new THREE.Vector3(...position));
   const targetPosition = useRef(new THREE.Vector3(...position));
@@ -31,42 +42,103 @@ export function AIPlayer({ id, position, team, color }: AIPlayerProps) {
 
     const currentTime = state.clock.elapsedTime;
     
-    // Make decisions periodically
+    // Make decisions periodically based on rugby position and tactics
     if (currentTime - lastDecisionTime.current > behaviorParams.reactionTime) {
       if (team === "opponent") {
-        // Opponent AI: Chase player if they have ball, otherwise defend
+        // Opponent AI: Position-specific defensive behavior
         if (hasBall) {
-          targetPosition.current.copy(playerPosition);
+          // Rush defense - forwards press, backs spread
+          if (behaviorParams.positionRole === "forward") {
+            targetPosition.current.copy(playerPosition).add(new THREE.Vector3(-2, 0, 0));
+          } else {
+            // Backs maintain defensive line
+            targetPosition.current.set(
+              playerPosition.x + 8,
+              0,
+              rugbyNumber === 11 || rugbyNumber === 14 ? 
+                (rugbyNumber === 11 ? -15 : 15) : // Wings stay wide
+                playerPosition.z // Centers follow play
+            );
+          }
         } else {
-          // Move towards ball or defensive position
+          // Contest ball or maintain structure
           const ballDistance = aiPosition.current.distanceTo(ballPosition);
-          if (ballDistance < 15) {
+          if (ballDistance < 10 && behaviorParams.positionRole === "forward") {
             targetPosition.current.copy(ballPosition);
           } else {
-            // Defensive position
+            // Maintain defensive shape
             targetPosition.current.set(
-              Math.max(-30, playerPosition.x - 10 + Math.random() * 20),
+              ballPosition.x + 5,
               0,
-              playerPosition.z + (Math.random() - 0.5) * 10
+              rugbyNumber ? getDefensivePosition(rugbyNumber, ballPosition) : 0
             );
           }
         }
       } else {
-        // Teammate AI: Support player
+        // Teammate AI: Position-specific support play
         if (hasBall) {
-          // Run alongside for support
-          targetPosition.current.set(
-            playerPosition.x - 5 + Math.random() * 3,
-            0,
-            playerPosition.z + (Math.random() - 0.5) * 8
-          );
+          // Support running - create options
+          if (behaviorParams.positionRole === "forward") {
+            // Forwards create close support
+            targetPosition.current.set(
+              playerPosition.x + 3 + Math.random() * 2,
+              0,
+              playerPosition.z + (Math.random() - 0.5) * 4
+            );
+          } else {
+            // Backs create wide options
+            const supportDistance = rugbyNumber === 11 || rugbyNumber === 14 ? 12 : 6;
+            targetPosition.current.set(
+              playerPosition.x + 2,
+              0,
+              playerPosition.z + (rugbyNumber === 11 ? -supportDistance : 
+                                  rugbyNumber === 14 ? supportDistance : 
+                                  (Math.random() - 0.5) * 8)
+            );
+          }
         } else {
-          // Move towards ball
-          targetPosition.current.copy(ballPosition);
+          // Move to contest ball or support
+          const ballDistance = aiPosition.current.distanceTo(ballPosition);
+          if (ballDistance < 15) {
+            targetPosition.current.copy(ballPosition);
+          } else {
+            // Maintain attacking shape
+            targetPosition.current.set(
+              ballPosition.x - 5,
+              0,
+              rugbyNumber ? getAttackingPosition(rugbyNumber, ballPosition) : 0
+            );
+          }
         }
       }
       
       lastDecisionTime.current = currentTime;
+    }
+
+    // Helper functions for rugby positioning
+    function getDefensivePosition(number: number, ballPos: THREE.Vector3): number {
+      switch(number) {
+        case 11: return -12; // Left wing
+        case 14: return 12;  // Right wing
+        case 12: case 13: return ballPos.z * 0.8; // Centers
+        case 15: return ballPos.z * 0.3; // Fullback
+        case 9: return ballPos.z * 0.2; // Scrum-half
+        case 10: return ballPos.z * 0.5; // Fly-half
+        default: return ballPos.z * 0.6; // Forwards
+      }
+    }
+
+    function getAttackingPosition(number: number, ballPos: THREE.Vector3): number {
+      switch(number) {
+        case 11: return -10; // Left wing
+        case 14: return 10;  // Right wing
+        case 12: return -3;  // Inside center
+        case 13: return 3;   // Outside center
+        case 15: return 0;   // Fullback
+        case 9: return ballPos.z * 0.1; // Scrum-half
+        case 10: return ballPos.z * 0.3; // Fly-half
+        default: return (Math.random() - 0.5) * 6; // Forwards
+      }
     }
 
     // Move towards target

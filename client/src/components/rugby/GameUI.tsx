@@ -8,7 +8,9 @@ export function GameUI() {
     gameTimer, 
     homeScore, 
     awayScore,
-    restartGame 
+    restartGame,
+    canScore,
+    hasBall
   } = useRugby();
   const { toggleMute, isMuted } = useAudio();
 
@@ -79,9 +81,12 @@ export function GameUI() {
           <div className="text-green-400">J: Pass Ball (directional)</div>
           <div>K: Kick</div>
           <div>L: Tackle</div>
+          <div className={canScore && hasBall ? "text-yellow-400 font-bold" : ""}>
+            E: Score Try {canScore && hasBall ? "(READY!)" : ""}
+          </div>
         </div>
         <div className="text-xs mt-2 text-gray-300">
-          Pass direction follows movement!
+          Get to the try zone with the ball to score!
         </div>
       </div>
 

@@ -14,17 +14,19 @@ enum Controls {
   kick = 'kick',
   tackle = 'tackle',
   sprint = 'sprint',
+  score = 'score',
 }
 
 export function Player() {
   const meshRef = useRef<THREE.Mesh>(null);
-  const { playerPosition, setPlayerPosition, ballPosition, setBallPosition, hasBall, setHasBall, playerStats } = useRugby();
-  const { playHit } = useAudio();
+  const { playerPosition, setPlayerPosition, ballPosition, setBallPosition, hasBall, setHasBall, playerStats, canScore, attemptTry } = useRugby();
+  const { playHit, playSuccess } = useAudio();
   const [, getKeys] = useKeyboardControls<Controls>();
 
   const velocity = useRef(new THREE.Vector3());
   const lastPassTime = useRef(0);
   const lastKickTime = useRef(0);
+  const lastScoreTime = useRef(0);
 
   useFrame((state, delta) => {
     if (!meshRef.current) return;
@@ -133,6 +135,19 @@ export function Player() {
       lastKickTime.current = currentTime;
     }
 
+    // Try scoring
+    if (keys.score && currentTime - lastScoreTime.current > 1) {
+      const scored = attemptTry();
+      if (scored) {
+        playSuccess();
+      } else if (canScore) {
+        console.log("Need the ball to score a try!");
+      } else {
+        console.log("Must be in the try zone to score!");
+      }
+      lastScoreTime.current = currentTime;
+    }
+
     // Pick up ball if close enough
     if (!hasBall) {
       const distanceToBall = newPosition.distanceTo(ballPosition);
@@ -156,6 +171,14 @@ export function Player() {
         <mesh position={[0, 2.5, 0]}>
           <sphereGeometry args={[0.2]} />
           <meshLambertMaterial color="#ffff00" emissive="#ffff00" emissiveIntensity={0.3} />
+        </mesh>
+      )}
+      
+      {/* Try scoring indicator */}
+      {canScore && hasBall && (
+        <mesh position={[0, 3, 0]}>
+          <sphereGeometry args={[0.3]} />
+          <meshLambertMaterial color="#00ff00" emissive="#00ff00" emissiveIntensity={0.5} />
         </mesh>
       )}
     </group>

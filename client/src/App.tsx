@@ -16,6 +16,7 @@ enum Controls {
   kick = 'kick',
   tackle = 'tackle',
   sprint = 'sprint',
+  score = 'score',
 }
 
 const controls = [
@@ -27,6 +28,7 @@ const controls = [
   { name: Controls.kick, keys: ["KeyK"] },
   { name: Controls.tackle, keys: ["KeyL"] },
   { name: Controls.sprint, keys: ["Space"] },
+  { name: Controls.score, keys: ["KeyE"] },
 ];
 
 // Main App component

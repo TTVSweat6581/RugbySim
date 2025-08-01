@@ -25,6 +25,10 @@ interface RugbyState {
   ballPosition: THREE.Vector3;
   hasBall: boolean;
   
+  // Try scoring state
+  canScore: boolean;
+  lastTryTime: number;
+  
   // Actions
   startGame: () => void;
   endGame: () => void;
@@ -35,6 +39,8 @@ interface RugbyState {
   updateTimer: (delta: number) => void;
   scorePoints: (team: "home" | "away", points: number) => void;
   incrementStat: (stat: keyof PlayerStats) => void;
+  setCanScore: (canScore: boolean) => void;
+  attemptTry: () => boolean;
 }
 
 export const useRugby = create<RugbyState>()(
@@ -54,6 +60,8 @@ export const useRugby = create<RugbyState>()(
     
     ballPosition: new THREE.Vector3(-38, 0.5, 0),
     hasBall: true,
+    canScore: false,
+    lastTryTime: 0,
     
     startGame: () => set({ gameState: "playing" }),
     
@@ -67,6 +75,8 @@ export const useRugby = create<RugbyState>()(
       playerPosition: new THREE.Vector3(-40, 1, 0),
       ballPosition: new THREE.Vector3(-38, 0.5, 0),
       hasBall: true,
+      canScore: false,
+      lastTryTime: 0,
       playerStats: {
         tries: 0,
         kicks: 0,
@@ -78,12 +88,13 @@ export const useRugby = create<RugbyState>()(
     setPlayerPosition: (position) => {
       set({ playerPosition: position });
       
-      // Check for try scoring
-      if (position.x > 45) {
-        const { homeScore, scorePoints, incrementStat } = get();
-        scorePoints("home", 5);
-        incrementStat("tries");
-        console.log("TRY SCORED!");
+      // Check if player is in try zone and can score
+      const { canScore } = get();
+      if (position.x > 45 && !canScore) {
+        set({ canScore: true });
+        console.log("In try zone! Press E to score a try!");
+      } else if (position.x <= 45 && canScore) {
+        set({ canScore: false });
       }
     },
     
@@ -119,6 +130,29 @@ export const useRugby = create<RugbyState>()(
           [stat]: state.playerStats[stat] + 1,
         },
       }));
+    },
+    
+    setCanScore: (canScore) => set({ canScore }),
+    
+    attemptTry: () => {
+      const { canScore, hasBall, playerPosition, lastTryTime } = get();
+      const currentTime = Date.now();
+      
+      // Check if player can score (in try zone, has ball, and cooldown passed)
+      if (canScore && hasBall && playerPosition.x > 45 && currentTime - lastTryTime > 3000) {
+        set((state) => ({
+          homeScore: state.homeScore + 5,
+          canScore: false,
+          lastTryTime: currentTime,
+          playerStats: {
+            ...state.playerStats,
+            tries: state.playerStats.tries + 1,
+          },
+        }));
+        console.log("TRY SCORED! +5 points");
+        return true;
+      }
+      return false;
     },
   }))
 );

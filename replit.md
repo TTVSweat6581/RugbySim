@@ -1,0 +1,71 @@
+# Overview
+
+This is a 3D rugby game built with React Three Fiber and TypeScript. The project features an immersive rugby experience with 3D graphics, physics simulation, AI opponents, and audio feedback. Players can move around a rugby field, control the ball, compete against AI players, and score tries in a full rugby game simulation.
+
+# User Preferences
+
+Preferred communication style: Simple, everyday language.
+
+# System Architecture
+
+## Frontend Architecture
+The application uses a React-based frontend with specialized 3D game components:
+
+- **React Three Fiber**: Core 3D rendering engine for WebGL-based rugby field visualization
+- **Three.js**: Low-level 3D graphics library for physics calculations and object manipulation
+- **Component Structure**: Modular game components (Player, Ball, AIPlayer, Camera, RugbyField) for maintainable code
+- **Tailwind CSS + shadcn/ui**: Modern UI framework with comprehensive component library for game interface elements
+
+## State Management
+Centralized game state using Zustand with specialized stores:
+
+- **Rugby Store**: Manages game state, scores, timer, player/ball positions, and rugby-specific logic
+- **Audio Store**: Handles background music, sound effects, and mute functionality
+- **Game Store**: Controls game phases (ready, playing, ended) and transitions
+
+## Game Physics & Logic
+Custom physics simulation tailored for rugby gameplay:
+
+- **Ball Physics**: Gravity, bounce, friction, and momentum calculations for realistic ball movement
+- **Collision Detection**: Player-to-player, player-to-ball, and boundary collision systems
+- **AI Behavior**: Intelligent opponent movement with chase, defend, and intercept strategies
+- **Rugby Rules**: Try scoring, field boundaries, and authentic rugby gameplay mechanics
+
+## Input System
+Keyboard-based controls using React Three Fiber's KeyboardControls:
+
+- **Movement**: WASD/Arrow keys for directional movement with sprint capability
+- **Actions**: J/K/L keys for pass/kick/tackle with cooldown systems
+- **Real-time Processing**: Frame-rate independent input handling for smooth gameplay
+
+## Backend Architecture
+Express.js server with minimal API surface:
+
+- **Development Focus**: Currently implements in-memory storage for rapid prototyping
+- **Database Ready**: Drizzle ORM configured for PostgreSQL with migration support
+- **Modular Storage**: Interface-based storage system allowing easy database integration
+- **User Management**: Basic user schema prepared for authentication features
+
+## External Dependencies
+
+- **Neon Database**: PostgreSQL hosting platform (configured but not actively used)
+- **Drizzle ORM**: Type-safe database operations with PostgreSQL dialect
+- **Radix UI**: Accessible component primitives for consistent UI interactions
+- **React Query**: Server state management for future API integration
+- **Vite**: Modern build tooling with HMR for rapid development iteration
+
+## Asset Management
+Configured for multimedia game assets:
+
+- **3D Models**: Support for GLTF/GLB format rugby-related models
+- **Audio Files**: MP3/OGG/WAV support for background music and sound effects
+- **Textures**: PNG texture loading for realistic field rendering
+- **Font Assets**: Inter font integration for consistent typography
+
+## Development Environment
+Optimized for game development workflow:
+
+- **Hot Reload**: Instant updates during 3D scene development
+- **Error Handling**: Runtime error overlays for debugging game logic
+- **GLSL Support**: Shader development capabilities for advanced visual effects
+- **TypeScript**: Full type safety across game logic and 3D operations

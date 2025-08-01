@@ -1,0 +1,76 @@
+import { useRef, useEffect } from "react";
+import { useFrame } from "@react-three/fiber";
+import { useRugby } from "../../lib/stores/useRugby";
+import * as THREE from "three";
+
+export function Ball() {
+  const meshRef = useRef<THREE.Mesh>(null);
+  const { ballPosition, setBallPosition, hasBall } = useRugby();
+  const velocity = useRef(new THREE.Vector3(0, 0, 0));
+  const gravity = -15;
+  const bounce = 0.6;
+  const friction = 0.95;
+
+  useFrame((state, delta) => {
+    if (!meshRef.current || hasBall) return;
+
+    // Apply gravity
+    velocity.current.y += gravity * delta;
+
+    // Apply friction when on ground
+    if (ballPosition.y <= 0.5) {
+      velocity.current.x *= friction;
+      velocity.current.z *= friction;
+    }
+
+    // Update position
+    const newPosition = new THREE.Vector3(
+      ballPosition.x + velocity.current.x * delta,
+      ballPosition.y + velocity.current.y * delta,
+      ballPosition.z + velocity.current.z * delta
+    );
+
+    // Ground collision
+    if (newPosition.y <= 0.5) {
+      newPosition.y = 0.5;
+      velocity.current.y *= -bounce;
+      
+      // Stop bouncing if velocity is too low
+      if (Math.abs(velocity.current.y) < 1) {
+        velocity.current.y = 0;
+      }
+    }
+
+    // Field boundaries
+    if (newPosition.x > 49 || newPosition.x < -49) {
+      velocity.current.x *= -bounce;
+      newPosition.x = Math.max(-49, Math.min(49, newPosition.x));
+    }
+    
+    if (newPosition.z > 29 || newPosition.z < -29) {
+      velocity.current.z *= -bounce;
+      newPosition.z = Math.max(-29, Math.min(29, newPosition.z));
+    }
+
+    setBallPosition(newPosition);
+    meshRef.current.position.copy(newPosition);
+  });
+
+  // Initialize ball velocity when position changes (from kicks/passes)
+  useEffect(() => {
+    if (!hasBall && meshRef.current) {
+      const currentPos = meshRef.current.position;
+      const newVel = ballPosition.clone().sub(currentPos).multiplyScalar(5);
+      velocity.current.copy(newVel);
+    }
+  }, [ballPosition, hasBall]);
+
+  if (hasBall) return null;
+
+  return (
+    <mesh ref={meshRef} position={[ballPosition.x, ballPosition.y, ballPosition.z]} castShadow>
+      <sphereGeometry args={[0.3, 16, 12]} />
+      <meshLambertMaterial color="#8B4513" />
+    </mesh>
+  );
+}

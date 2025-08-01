@@ -5,6 +5,8 @@ import { Ball } from "./Ball";
 import { AIPlayer } from "./AIPlayer";
 import { Camera } from "./Camera";
 import { Ruck } from "./Ruck";
+import { MainMenu } from "./MainMenu";
+import { TournamentUI } from "./TournamentUI";
 import { useRugby } from "../../lib/stores/useRugby";
 import { useAudio } from "../../lib/stores/useAudio";
 import { getPositionForNumber } from "../../lib/rugbyPositions";
@@ -21,7 +23,7 @@ function getAwayPositionForNumber(number: number): [number, number, number] {
 }
 
 export function GameScene() {
-  const { gameState, startGame } = useRugby();
+  const { gameState, gameMode, startGame } = useRugby();
   const { backgroundMusic, isMuted } = useAudio();
 
   // Start background music when game starts
@@ -31,61 +33,65 @@ export function GameScene() {
     }
   }, [gameState, backgroundMusic, isMuted]);
 
-  // Auto-start the game
+  // Auto-start the game when ready (but not in menu mode)
   useEffect(() => {
-    if (gameState === 'ready') {
+    if (gameState === 'ready' && gameMode !== 'menu') {
       startGame();
     }
-  }, [gameState, startGame]);
+  }, [gameState, gameMode, startGame]);
 
   return (
     <>
-      {/* Lighting */}
-      <ambientLight intensity={0.4} />
-      <directionalLight
-        position={[10, 20, 5]}
-        intensity={1}
-        castShadow
-        shadow-mapSize-width={2048}
-        shadow-mapSize-height={2048}
-        shadow-camera-far={50}
-        shadow-camera-left={-20}
-        shadow-camera-right={20}
-        shadow-camera-top={20}
-        shadow-camera-bottom={-20}
-      />
+      {gameMode !== "menu" && (
+        <>
+          {/* Lighting */}
+          <ambientLight intensity={0.4} />
+          <directionalLight
+            position={[10, 20, 5]}
+            intensity={1}
+            castShadow
+            shadow-mapSize-width={2048}
+            shadow-mapSize-height={2048}
+            shadow-camera-far={50}
+            shadow-camera-left={-20}
+            shadow-camera-right={20}
+            shadow-camera-top={20}
+            shadow-camera-bottom={-20}
+          />
 
-      {/* Game Objects */}
-      <RugbyField />
-      <Player />
-      <Ball />
-      <Ruck />
-      
-      {/* Home Team (Player's Team) - 14 AI teammates */}
-      {[1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14].map(number => (
-        <AIPlayer
-          key={`home-${number}`}
-          id={`home-${number}`}
-          position={getHomePositionForNumber(number)}
-          team="player"
-          color="#0066ff"
-          rugbyNumber={number}
-        />
-      ))}
-      
-      {/* Away Team (Opponents) - 15 AI players */}
-      {[1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15].map(number => (
-        <AIPlayer
-          key={`away-${number}`}
-          id={`away-${number}`}
-          position={getAwayPositionForNumber(number)}
-          team="opponent"
-          color="#ff0000"
-          rugbyNumber={number}
-        />
-      ))}
+          {/* Game Objects */}
+          <RugbyField />
+          <Player />
+          <Ball />
+          <Ruck />
+          
+          {/* Home Team (Player's Team) - 14 AI teammates */}
+          {[1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14].map(number => (
+            <AIPlayer
+              key={`home-${number}`}
+              id={`home-${number}`}
+              position={getHomePositionForNumber(number)}
+              team="player"
+              color="#0066ff"
+              rugbyNumber={number}
+            />
+          ))}
+          
+          {/* Away Team (Opponents) - 15 AI players */}
+          {[1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15].map(number => (
+            <AIPlayer
+              key={`away-${number}`}
+              id={`away-${number}`}
+              position={getAwayPositionForNumber(number)}
+              team="opponent"
+              color="#ff0000"
+              rugbyNumber={number}
+            />
+          ))}
 
-      <Camera />
+          <Camera />
+        </>
+      )}
     </>
   );
 }

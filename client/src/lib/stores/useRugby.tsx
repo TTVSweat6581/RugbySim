@@ -3,6 +3,7 @@ import { subscribeWithSelector } from "zustand/middleware";
 import * as THREE from "three";
 
 export type GameState = "ready" | "playing" | "ended";
+export type GameMode = "menu" | "quick-match" | "tournament";
 
 interface PlayerStats {
   tries: number;
@@ -11,11 +12,23 @@ interface PlayerStats {
   tackles: number;
 }
 
+interface TournamentState {
+  currentMatch: number;
+  totalMatches: number;
+  wins: number;
+  losses: number;
+  tournamentComplete: boolean;
+  opponentNames: string[];
+}
+
 interface RugbyState {
   gameState: GameState;
+  gameMode: GameMode;
   gameTimer: number;
+  matchDuration: number; // Duration in seconds for each match
   homeScore: number;
   awayScore: number;
+  tournament: TournamentState;
   
   // Player state
   playerPosition: THREE.Vector3;
@@ -39,6 +52,11 @@ interface RugbyState {
   startGame: () => void;
   endGame: () => void;
   restartGame: () => void;
+  setGameMode: (mode: GameMode) => void;
+  startQuickMatch: () => void;
+  startTournament: () => void;
+  nextTournamentMatch: () => void;
+  resetTournament: () => void;
   setPlayerPosition: (position: THREE.Vector3) => void;
   setBallPosition: (position: THREE.Vector3) => void;
   setHasBall: (has: boolean, carrier?: string) => void;
@@ -54,9 +72,19 @@ interface RugbyState {
 export const useRugby = create<RugbyState>()(
   subscribeWithSelector((set, get) => ({
     gameState: "ready",
+    gameMode: "menu",
     gameTimer: 0,
+    matchDuration: 300, // 5 minutes default
     homeScore: 0,
     awayScore: 0,
+    tournament: {
+      currentMatch: 1,
+      totalMatches: 5,
+      wins: 0,
+      losses: 0,
+      tournamentComplete: false,
+      opponentNames: ["England", "France", "Ireland", "Scotland", "Wales"],
+    },
     
     playerPosition: new THREE.Vector3(-40, 1, 0),
     playerStats: {
@@ -119,13 +147,13 @@ export const useRugby = create<RugbyState>()(
     setHasBall: (has, carrier) => set({ hasBall: has, ballCarrier: carrier || null }),
     
     updateTimer: (delta) => {
-      const { gameTimer, gameState } = get();
+      const { gameTimer, gameState, matchDuration } = get();
       if (gameState === "playing") {
         const newTime = gameTimer + delta;
         set({ gameTimer: newTime });
         
-        // End game after 5 minutes (300 seconds)
-        if (newTime >= 300) {
+        // End game after match duration
+        if (newTime >= matchDuration) {
           set({ gameState: "ended" });
         }
       }
@@ -209,6 +237,66 @@ export const useRugby = create<RugbyState>()(
         }
       }
     },
+    
+    // Game mode actions
+    setGameMode: (mode) => set({ gameMode: mode }),
+    
+    startQuickMatch: () => set({ 
+      gameMode: "quick-match",
+      gameState: "ready",
+      gameTimer: 0,
+      matchDuration: 300, // 5 minutes for quick match
+      homeScore: 0,
+      awayScore: 0 
+    }),
+    
+    startTournament: () => set({ 
+      gameMode: "tournament",
+      gameState: "ready",
+      gameTimer: 0,
+      matchDuration: 180, // 3 minutes for tournament matches
+      homeScore: 0,
+      awayScore: 0,
+      tournament: {
+        currentMatch: 1,
+        totalMatches: 5,
+        wins: 0,
+        losses: 0,
+        tournamentComplete: false,
+        opponentNames: ["England", "France", "Ireland", "Scotland", "Wales"],
+      }
+    }),
+    
+    nextTournamentMatch: () => {
+      const { tournament, homeScore, awayScore } = get();
+      const won = homeScore > awayScore;
+      const newMatch = tournament.currentMatch + 1;
+      
+      set({
+        tournament: {
+          ...tournament,
+          currentMatch: newMatch,
+          wins: tournament.wins + (won ? 1 : 0),
+          losses: tournament.losses + (won ? 0 : 1),
+          tournamentComplete: newMatch > tournament.totalMatches
+        },
+        gameState: "ready",
+        gameTimer: 0,
+        homeScore: 0,
+        awayScore: 0
+      });
+    },
+    
+    resetTournament: () => set({
+      tournament: {
+        currentMatch: 1,
+        totalMatches: 5,
+        wins: 0,
+        losses: 0,
+        tournamentComplete: false,
+        opponentNames: ["England", "France", "Ireland", "Scotland", "Wales"],
+      }
+    }),
   }))
 );
 

@@ -4,15 +4,19 @@ import { useAudio } from "../../lib/stores/useAudio";
 export function GameUI() {
   const { 
     gameState, 
+    gameMode,
     playerStats, 
     gameTimer, 
+    matchDuration,
     homeScore, 
     awayScore,
     restartGame,
     canScore,
     hasBall,
     ruckActive,
-    ballCarrier
+    ballCarrier,
+    tournament,
+    setGameMode
   } = useRugby();
   const { toggleMute, isMuted } = useAudio();
 
@@ -39,7 +43,7 @@ export function GameUI() {
         {/* Timer */}
         <div className="bg-black/70 text-white p-4 rounded-lg text-center">
           <div className="text-xl font-bold">
-            {formatTime(gameTimer)}
+            {formatTime(Math.max(0, matchDuration - gameTimer))}
           </div>
           <div className="text-sm">
             {gameState === 'playing' ? 'Game Time' : gameState.toUpperCase()}
@@ -102,23 +106,43 @@ export function GameUI() {
         )}
       </div>
 
-      {/* Game Over Screen */}
-      {gameState === 'ended' && (
-        <div className="absolute inset-0 bg-black/80 flex items-center justify-center pointer-events-auto">
-          <div className="bg-white p-8 rounded-lg text-center">
-            <h2 className="text-3xl font-bold mb-4">Game Over!</h2>
-            <div className="text-xl mb-4">
+      {/* Game Over Screen for Quick Match */}
+      {gameState === "ended" && gameMode === "quick-match" && (
+        <div className="absolute inset-0 bg-black/50 flex items-center justify-center">
+          <div className="bg-black/80 text-white p-8 rounded-lg text-center">
+            <h2 className="text-3xl font-bold mb-4">Match Complete!</h2>
+            <div className="text-2xl mb-6">
               Final Score: {homeScore} - {awayScore}
             </div>
-            <div className="mb-6">
-              {homeScore > awayScore ? 'You Win!' : homeScore < awayScore ? 'You Lose!' : 'Draw!'}
+            <div className="text-xl mb-6">
+              {homeScore > awayScore ? "You Win! 🏆" : "You Lose! 😔"}
             </div>
-            <button
-              onClick={restartGame}
-              className="px-6 py-3 bg-blue-600 hover:bg-blue-700 text-white rounded-lg font-bold"
-            >
-              Play Again
-            </button>
+            <div className="space-x-4">
+              <button
+                onClick={restartGame}
+                className="bg-blue-600 hover:bg-blue-700 text-white font-bold py-2 px-4 rounded"
+              >
+                Play Again
+              </button>
+              <button
+                onClick={() => setGameMode("menu")}
+                className="bg-gray-600 hover:bg-gray-700 text-white font-bold py-2 px-4 rounded"
+              >
+                Main Menu
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Tournament Mode Info */}
+      {gameMode === "tournament" && gameState === "playing" && (
+        <div className="absolute top-4 left-4 bg-black/70 text-white p-3 rounded-lg pointer-events-none">
+          <div className="text-sm font-bold">
+            Tournament - Match {tournament.currentMatch}/{tournament.totalMatches}
+          </div>
+          <div className="text-xs">
+            vs {tournament.opponentNames[tournament.currentMatch - 1]} | Record: {tournament.wins}-{tournament.losses}
           </div>
         </div>
       )}

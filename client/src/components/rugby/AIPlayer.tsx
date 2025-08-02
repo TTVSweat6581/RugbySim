@@ -38,6 +38,8 @@ export function AIPlayer({ id, position, team, color, rugbyNumber }: AIPlayerPro
   const lastDecisionTime = useRef(0);
 
   useFrame((state, delta) => {
+    // Performance optimization: limit AI updates
+    if (Math.floor(state.clock.elapsedTime * 30) % 2 !== parseInt(id.slice(-1)) % 2) return;
     if (!meshRef.current) return;
 
     const currentTime = state.clock.elapsedTime;

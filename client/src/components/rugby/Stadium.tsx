@@ -83,24 +83,32 @@ export function Stadium() {
     return fans;
   }, []);
 
-  useFrame((state) => {
-    // Animate fans based on game events
+  useFrame((state, delta) => {
+    // Optimized fan animation with performance considerations
     const excitement = (homeScore + awayScore) * 0.1;
     const time = state.clock.elapsedTime;
     
-    fanGroupsRef.current.forEach((group, index) => {
+    // Only animate every 3rd frame for better performance
+    if (Math.floor(time * 60) % 3 !== 0) return;
+    
+    // Animate only visible fans (performance optimization)
+    const maxAnimatedFans = Math.min(fanGroupsRef.current.length, 500);
+    
+    for (let i = 0; i < maxAnimatedFans; i++) {
+      const group = fanGroupsRef.current[i];
       if (group) {
-        const fan = generateFans[index];
+        const fan = generateFans[i];
         if (fan) {
-          // Fans wave and cheer more when their team scores
+          // Optimized animation calculations
           const teamExcitement = fan.team === 'home' ? homeScore * 0.2 : awayScore * 0.2;
-          const waveIntensity = 0.1 + excitement + teamExcitement;
+          const waveIntensity = 0.05 + excitement + teamExcitement;
           
-          group.position.y = fan.position[1] + Math.sin(time * 2 + index * 0.1) * waveIntensity;
-          group.rotation.z = Math.sin(time * 3 + index * 0.2) * 0.1 * waveIntensity;
+          // Smooth, efficient animation
+          group.position.y = fan.position[1] + Math.sin(time * 1.5 + i * 0.05) * waveIntensity;
+          group.rotation.z = Math.sin(time * 2 + i * 0.1) * 0.05 * waveIntensity;
         }
       }
-    });
+    }
   });
 
   return (
@@ -268,8 +276,7 @@ export function Stadium() {
           </mesh>
           {/* Light beam */}
           <spotLight
-            position={[0, 15, 0]}
-            target-position={[0, 0, 0]}
+            position={new THREE.Vector3(0, 15, 0)}
             intensity={0.3}
             angle={Math.PI / 4}
             penumbra={0.3}

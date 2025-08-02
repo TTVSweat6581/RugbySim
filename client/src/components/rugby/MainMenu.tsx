@@ -1,9 +1,18 @@
 import { useRugby } from "../../lib/stores/useRugby";
+import { TrainingMode } from "./TrainingMode";
+import { MultiplayerLobby } from "./MultiplayerLobby";
+import { PlayerCustomization } from "./PlayerCustomization";
 
 export function MainMenu() {
-  const { gameMode, startQuickMatch, startTournament } = useRugby();
+  const { gameMode, startQuickMatch, startTournament, setGameMode } = useRugby();
 
-  if (gameMode !== "menu") return null;
+  if (gameMode !== "menu") return (
+    <>
+      <TrainingMode />
+      <MultiplayerLobby />
+      <PlayerCustomization />
+    </>
+  );
 
   return (
     <div className="fixed inset-0 bg-black/80 flex items-center justify-center z-50">
@@ -25,7 +34,7 @@ export function MainMenu() {
             className="w-full bg-blue-600 hover:bg-blue-700 text-white font-bold py-4 px-6 rounded-lg transition-colors"
           >
             <div className="text-left">
-              <div className="text-xl">Quick Match</div>
+              <div className="text-xl">⚡ Quick Match</div>
               <div className="text-sm opacity-80">Single game against AI</div>
             </div>
           </button>
@@ -35,8 +44,38 @@ export function MainMenu() {
             className="w-full bg-green-600 hover:bg-green-700 text-white font-bold py-4 px-6 rounded-lg transition-colors"
           >
             <div className="text-left">
-              <div className="text-xl">Tournament</div>
+              <div className="text-xl">🏆 Tournament</div>
               <div className="text-sm opacity-80">5 matches against different teams</div>
+            </div>
+          </button>
+
+          <button
+            onClick={() => setGameMode("training")}
+            className="w-full bg-orange-600 hover:bg-orange-700 text-white font-bold py-4 px-6 rounded-lg transition-colors"
+          >
+            <div className="text-left">
+              <div className="text-xl">🎯 Training Mode</div>
+              <div className="text-sm opacity-80">Practice skills and techniques</div>
+            </div>
+          </button>
+
+          <button
+            onClick={() => setGameMode("multiplayer")}
+            className="w-full bg-pink-600 hover:bg-pink-700 text-white font-bold py-4 px-6 rounded-lg transition-colors"
+          >
+            <div className="text-left">
+              <div className="text-xl">👥 Multiplayer</div>
+              <div className="text-sm opacity-80">Play with friends online</div>
+            </div>
+          </button>
+
+          <button
+            onClick={() => setGameMode("customize")}
+            className="w-full bg-cyan-600 hover:bg-cyan-700 text-white font-bold py-4 px-6 rounded-lg transition-colors"
+          >
+            <div className="text-left">
+              <div className="text-xl">👤 Customize</div>
+              <div className="text-sm opacity-80">Personalize your player</div>
             </div>
           </button>
         </div>

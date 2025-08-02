@@ -2,6 +2,8 @@ import { useRugby } from "../../lib/stores/useRugby";
 import { useAudio } from "../../lib/stores/useAudio";
 import { AdvancedUI } from "./AdvancedUI";
 import { WeatherControls } from "./WeatherControls";
+import { Achievements } from "./Achievements";
+import { ReplaySystem } from "./ReplaySystem";
 
 export function GameUI() {
   const { 
@@ -36,6 +38,8 @@ export function GameUI() {
     <>
       <AdvancedUI />
       <WeatherControls />
+      <Achievements />
+      <ReplaySystem />
       <div className="absolute inset-0 pointer-events-none">
         {/* Top HUD */}
         <div className="absolute top-4 left-4 right-4 flex justify-between items-start pointer-events-auto">

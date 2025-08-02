@@ -22,6 +22,12 @@ This is a 3D rugby game built with React Three Fiber and TypeScript. The project
 - **Enhanced Stadium Experience**: Advanced lighting, animated crowd reactions, giant screens, corner flags, and immersive atmosphere
 - **Advanced UI System**: Comprehensive HUD showing player stats, weather effects, kick power meter, controls guide, and match information
 - **Weather Controls**: Interactive weather change system allowing dynamic match conditions during gameplay
+- **Training Mode**: Dedicated practice mode with target rings for improving passing and kicking skills
+- **Multiplayer Lobby**: Online multiplayer preparation with team selection and room codes
+- **Player Customization**: Complete player personalization including appearance, jersey colors, position, and player number
+- **Achievement System**: Comprehensive achievement tracking with progress indicators and unlock rewards
+- **Replay System**: Match highlight recording and playback with slow-motion and sharing capabilities
+- **Multiple Game Modes**: Quick Match, Tournament, Training, Multiplayer, and Customization modes available
 
 # User Preferences
 

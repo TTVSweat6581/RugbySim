@@ -3,7 +3,7 @@ import { subscribeWithSelector } from "zustand/middleware";
 import * as THREE from "three";
 
 export type GameState = "ready" | "playing" | "ended";
-export type GameMode = "menu" | "quick-match" | "tournament";
+export type GameMode = "menu" | "quick-match" | "tournament" | "training" | "multiplayer" | "customize" | "career";
 
 interface PlayerStats {
   tries: number;

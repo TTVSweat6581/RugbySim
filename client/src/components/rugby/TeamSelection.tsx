@@ -121,43 +121,64 @@ export function TeamSelection({ onTeamSelected, onBack }: TeamSelectionProps) {
 
         {/* Match Preview */}
         {selectedHomeTeam && selectedAwayTeam && canStartMatch && (
-          <div className="bg-gray-900/50 p-4 rounded-lg mb-6">
-            <h3 className="text-xl font-bold text-center mb-3">Match Preview</h3>
-            <div className="flex items-center justify-center gap-6">
+          <div className="bg-gradient-to-r from-green-900/50 to-blue-900/50 p-6 rounded-lg mb-6 border-2 border-green-500/30">
+            <h3 className="text-2xl font-bold text-center mb-4 text-green-400">🏉 MATCH PREVIEW 🏉</h3>
+            <div className="flex items-center justify-center gap-8">
               <div className="text-center">
-                <div className="text-3xl mb-2">{getTeamById(selectedHomeTeam)?.flag}</div>
-                <div className="font-bold">{getTeamById(selectedHomeTeam)?.name}</div>
-                <div className="text-sm text-gray-300">HOME</div>
+                <div className="text-4xl mb-2">{getTeamById(selectedHomeTeam)?.flag}</div>
+                <div className="font-bold text-lg">{getTeamById(selectedHomeTeam)?.name}</div>
+                <div className="text-sm text-blue-300 font-bold">HOME TEAM</div>
+                <div className="text-xs text-gray-400 mt-1">
+                  Rank #{getTeamById(selectedHomeTeam)?.ranking}
+                </div>
               </div>
-              <div className="text-4xl font-bold">VS</div>
+              <div className="text-5xl font-bold text-yellow-400 animate-pulse">VS</div>
               <div className="text-center">
-                <div className="text-3xl mb-2">{getTeamById(selectedAwayTeam)?.flag}</div>
-                <div className="font-bold">{getTeamById(selectedAwayTeam)?.name}</div>
-                <div className="text-sm text-gray-300">AWAY</div>
+                <div className="text-4xl mb-2">{getTeamById(selectedAwayTeam)?.flag}</div>
+                <div className="font-bold text-lg">{getTeamById(selectedAwayTeam)?.name}</div>
+                <div className="text-sm text-red-300 font-bold">AWAY TEAM</div>
+                <div className="text-xs text-gray-400 mt-1">
+                  Rank #{getTeamById(selectedAwayTeam)?.ranking}
+                </div>
               </div>
             </div>
           </div>
         )}
 
         {/* Action Buttons */}
-        <div className="flex justify-center gap-4">
+        <div className="flex justify-between items-center">
           <button
             onClick={onBack}
             className="px-6 py-3 bg-gray-600 hover:bg-gray-700 text-white font-bold rounded-lg transition-colors"
           >
             ← Back to Menu
           </button>
-          <button
-            onClick={handleStartMatch}
-            disabled={!canStartMatch}
-            className={`px-6 py-3 font-bold rounded-lg transition-colors ${
-              canStartMatch
-                ? 'bg-green-600 hover:bg-green-700 text-white'
-                : 'bg-gray-500 text-gray-300 cursor-not-allowed'
-            }`}
-          >
-            🏉 Start Match
-          </button>
+          
+          {canStartMatch ? (
+            <div className="text-center">
+              <div className="text-green-400 font-bold mb-2">
+                Ready to Play!
+              </div>
+              <button
+                onClick={handleStartMatch}
+                className="px-12 py-4 bg-green-600 hover:bg-green-700 text-white font-bold text-xl rounded-lg transition-all transform hover:scale-105 shadow-lg animate-pulse"
+              >
+                🏉 START MATCH 🏉
+              </button>
+            </div>
+          ) : (
+            <div className="text-center">
+              <div className="text-gray-400 font-bold mb-2">
+                Select Both Teams
+              </div>
+              <button
+                disabled
+                className="px-12 py-4 bg-gray-500 text-gray-300 font-bold text-xl rounded-lg cursor-not-allowed"
+              >
+                Choose Teams First
+              </button>
+            </div>
+          )}
         </div>
 
         {!canStartMatch && selectedHomeTeam && selectedAwayTeam && (

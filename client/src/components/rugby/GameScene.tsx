@@ -12,6 +12,9 @@ import { Weather } from "./Weather";
 import { Referee } from "./Referee";
 import { EnhancedStadium } from "./EnhancedStadium";
 import { TrainingMode } from "./TrainingMode";
+import { RugbyTechniques, RugbyTechniqueUI } from "./RugbyTechniques";
+import { RugbyPhysicsSystem } from "./RugbyPhysics";
+import { RugbyKeyControls } from "./RugbyKeyControls";
 import { useRugby } from "../../lib/stores/useRugby";
 import { useAudio } from "../../lib/stores/useAudio";
 import { getPositionForNumber } from "../../lib/rugbyPositions";
@@ -76,6 +79,8 @@ export function GameScene() {
           <Referee />
           <Weather type={weatherType} intensity={weatherIntensity} />
           <TrainingMode />
+          <RugbyTechniques />
+          <RugbyPhysicsSystem />
           
           {/* Home Team (Player's Team) - 14 AI teammates */}
           {[1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14].map(number => (

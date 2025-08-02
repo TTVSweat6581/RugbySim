@@ -4,6 +4,7 @@ import { AdvancedUI } from "./AdvancedUI";
 import { WeatherControls } from "./WeatherControls";
 import { Achievements } from "./Achievements";
 import { ReplaySystem } from "./ReplaySystem";
+import { RugbyTechniqueUI } from "./RugbyTechniques";
 
 export function GameUI() {
   const { 
@@ -40,6 +41,7 @@ export function GameUI() {
       <WeatherControls />
       <Achievements />
       <ReplaySystem />
+      <RugbyTechniqueUI />
       <div className="absolute inset-0 pointer-events-none">
         {/* Top HUD */}
         <div className="absolute top-4 left-4 right-4 flex justify-between items-start pointer-events-auto">

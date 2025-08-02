@@ -10,6 +10,12 @@ interface PlayerStats {
   kicks: number;
   passes: number;
   tackles: number;
+  distance: number;
+  rucks: number;
+  lineouts: number;
+  scrums: number;
+  handling: number;
+  fitness: number;
 }
 
 interface TournamentState {
@@ -123,6 +129,12 @@ export const useRugby = create<RugbyState>()(
       kicks: 0,
       passes: 0,
       tackles: 0,
+      distance: 0,
+      rucks: 0,
+      lineouts: 0,
+      scrums: 0,
+      handling: 100,
+      fitness: 100,
     },
     
     ballPosition: new THREE.Vector3(-38, 0.5, 0),
@@ -170,6 +182,12 @@ export const useRugby = create<RugbyState>()(
         kicks: 0,
         passes: 0,
         tackles: 0,
+        distance: 0,
+        rucks: 0,
+        lineouts: 0,
+        scrums: 0,
+        handling: 100,
+        fitness: 100,
       },
     }),
     

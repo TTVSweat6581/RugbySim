@@ -28,6 +28,11 @@ This is a 3D rugby game built with React Three Fiber and TypeScript. The project
 - **Achievement System**: Comprehensive achievement tracking with progress indicators and unlock rewards
 - **Replay System**: Match highlight recording and playback with slow-motion and sharing capabilities
 - **Multiple Game Modes**: Quick Match, Tournament, Training, Multiplayer, and Customization modes available
+- **Authentic Rugby Techniques**: Real rugby skills including scrums, lineouts, rucks, mauls, tackles, and position-specific techniques
+- **Advanced Rugby Physics**: Realistic ball aerodynamics, oval shape bounce effects, and authentic rugby ball movement
+- **Professional Rugby Formations**: Proper 3-2-3 scrum formation, lineout jumping, ruck binding, and maul techniques
+- **Rugby-Specific Controls**: Dedicated keys for tackle (T), ruck (R), scrum (S), lineout (L), maul (M) techniques
+- **Enhanced Player Statistics**: Tracking of scrums, lineouts, rucks, handling, fitness, and rugby-specific metrics
 
 # User Preferences
 

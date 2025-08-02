@@ -7,7 +7,7 @@ import { Camera } from "./Camera";
 import { Ruck } from "./Ruck";
 import { MainMenu } from "./MainMenu";
 import { TournamentUI } from "./TournamentUI";
-import { Stadium } from "./Fans";
+import { Stadium } from "./Stadium";
 import { Weather } from "./Weather";
 import { Referee } from "./Referee";
 import { EnhancedStadium } from "./EnhancedStadium";
@@ -75,7 +75,6 @@ export function GameScene() {
           <Ball />
           <Ruck />
           <Stadium />
-          <EnhancedStadium />
           <Referee />
           <Weather type={weatherType} intensity={weatherIntensity} />
           <TrainingMode />

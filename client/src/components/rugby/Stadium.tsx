@@ -1,33 +1,337 @@
-import { Fans } from "./Fans";
+import { useRef, useMemo } from "react";
+import { useFrame } from "@react-three/fiber";
+import { useRugby } from "../../lib/stores/useRugby";
+import * as THREE from "three";
 
 export function Stadium() {
-  console.log("🏟️ STADIUM COMPONENT LOADED WITH FANS!");
-  
+  const { homeScore, awayScore } = useRugby();
+  const stadiumRef = useRef<THREE.Group>(null);
+  const fanGroupsRef = useRef<THREE.Group[]>([]);
+
+  // Stadium dimensions
+  const fieldLength = 100;
+  const fieldWidth = 70;
+  const standHeight = 25;
+  const standDepth = 15;
+
+  // Generate fan positions for each stand
+  const generateFans = useMemo(() => {
+    const fans: { position: [number, number, number]; color: string; team: 'home' | 'away' }[] = [];
+    
+    // North Stand (Home fans - blue)
+    for (let row = 0; row < 20; row++) {
+      for (let seat = 0; seat < 60; seat++) {
+        fans.push({
+          position: [
+            -30 + seat,
+            2 + row * 1.2,
+            fieldWidth/2 + 8 + row * 0.8
+          ],
+          color: "#0066ff",
+          team: 'home'
+        });
+      }
+    }
+
+    // South Stand (Away fans - red)
+    for (let row = 0; row < 20; row++) {
+      for (let seat = 0; seat < 60; seat++) {
+        fans.push({
+          position: [
+            -30 + seat,
+            2 + row * 1.2,
+            -fieldWidth/2 - 8 - row * 0.8
+          ],
+          color: "#ff0000",
+          team: 'away'
+        });
+      }
+    }
+
+    // East Stand (Mixed fans)
+    for (let row = 0; row < 15; row++) {
+      for (let seat = 0; seat < 40; seat++) {
+        const isHome = Math.random() > 0.5;
+        fans.push({
+          position: [
+            fieldLength/2 + 8 + row * 0.8,
+            2 + row * 1.2,
+            -20 + seat
+          ],
+          color: isHome ? "#0066ff" : "#ff0000",
+          team: isHome ? 'home' : 'away'
+        });
+      }
+    }
+
+    // West Stand (Mixed fans)
+    for (let row = 0; row < 15; row++) {
+      for (let seat = 0; seat < 40; seat++) {
+        const isHome = Math.random() > 0.5;
+        fans.push({
+          position: [
+            -fieldLength/2 - 8 - row * 0.8,
+            2 + row * 1.2,
+            -20 + seat
+          ],
+          color: isHome ? "#0066ff" : "#ff0000",
+          team: isHome ? 'home' : 'away'
+        });
+      }
+    }
+
+    return fans;
+  }, []);
+
+  useFrame((state) => {
+    // Animate fans based on game events
+    const excitement = (homeScore + awayScore) * 0.1;
+    const time = state.clock.elapsedTime;
+    
+    fanGroupsRef.current.forEach((group, index) => {
+      if (group) {
+        const fan = generateFans[index];
+        if (fan) {
+          // Fans wave and cheer more when their team scores
+          const teamExcitement = fan.team === 'home' ? homeScore * 0.2 : awayScore * 0.2;
+          const waveIntensity = 0.1 + excitement + teamExcitement;
+          
+          group.position.y = fan.position[1] + Math.sin(time * 2 + index * 0.1) * waveIntensity;
+          group.rotation.z = Math.sin(time * 3 + index * 0.2) * 0.1 * waveIntensity;
+        }
+      }
+    });
+  });
+
   return (
-    <group>
+    <group ref={stadiumRef}>
       {/* Stadium Structure */}
-      <mesh position={[0, 5, 30]} castShadow>
-        <boxGeometry args={[120, 10, 5]} />
-        <meshLambertMaterial color="#8B4513" />
-      </mesh>
-      <mesh position={[0, 5, -30]} castShadow>
-        <boxGeometry args={[120, 10, 5]} />
-        <meshLambertMaterial color="#8B4513" />
-      </mesh>
-      <mesh position={[60, 5, 0]} castShadow>
-        <boxGeometry args={[5, 10, 60]} />
-        <meshLambertMaterial color="#8B4513" />
-      </mesh>
-      <mesh position={[-60, 5, 0]} castShadow>
-        <boxGeometry args={[5, 10, 60]} />
-        <meshLambertMaterial color="#8B4513" />
+      
+      {/* North Stand */}
+      <group position={[0, standHeight/2, fieldWidth/2 + standDepth/2 + 5]}>
+        <mesh>
+          <boxGeometry args={[fieldLength + 20, standHeight, standDepth]} />
+          <meshLambertMaterial color="#cccccc" />
+        </mesh>
+        {/* Stand roof */}
+        <mesh position={[0, standHeight/2 + 2, -standDepth/4]}>
+          <boxGeometry args={[fieldLength + 25, 2, standDepth + 5]} />
+          <meshLambertMaterial color="#444444" />
+        </mesh>
+      </group>
+
+      {/* South Stand */}
+      <group position={[0, standHeight/2, -fieldWidth/2 - standDepth/2 - 5]}>
+        <mesh>
+          <boxGeometry args={[fieldLength + 20, standHeight, standDepth]} />
+          <meshLambertMaterial color="#cccccc" />
+        </mesh>
+        {/* Stand roof */}
+        <mesh position={[0, standHeight/2 + 2, standDepth/4]}>
+          <boxGeometry args={[fieldLength + 25, 2, standDepth + 5]} />
+          <meshLambertMaterial color="#444444" />
+        </mesh>
+      </group>
+
+      {/* East Stand */}
+      <group position={[fieldLength/2 + standDepth/2 + 5, standHeight/2, 0]}>
+        <mesh>
+          <boxGeometry args={[standDepth, standHeight, fieldWidth + 20]} />
+          <meshLambertMaterial color="#cccccc" />
+        </mesh>
+        {/* Stand roof */}
+        <mesh position={[-standDepth/4, standHeight/2 + 2, 0]}>
+          <boxGeometry args={[standDepth + 5, 2, fieldWidth + 25]} />
+          <meshLambertMaterial color="#444444" />
+        </mesh>
+      </group>
+
+      {/* West Stand */}
+      <group position={[-fieldLength/2 - standDepth/2 - 5, standHeight/2, 0]}>
+        <mesh>
+          <boxGeometry args={[standDepth, standHeight, fieldWidth + 20]} />
+          <meshLambertMaterial color="#cccccc" />
+        </mesh>
+        {/* Stand roof */}
+        <mesh position={[standDepth/4, standHeight/2 + 2, 0]}>
+          <boxGeometry args={[standDepth + 5, 2, fieldWidth + 25]} />
+          <meshLambertMaterial color="#444444" />
+        </mesh>
+      </group>
+
+      {/* Stadium Exterior Walls */}
+      {/* North exterior */}
+      <mesh position={[0, 8, fieldWidth/2 + standDepth + 15]}>
+        <boxGeometry args={[fieldLength + 40, 16, 5]} />
+        <meshLambertMaterial color="#999999" />
       </mesh>
       
-      {/* Stadium Fans - Multiple sections */}
-      <Fans position={[0, 8, 25]} color="#0066ff" count={50} />
-      <Fans position={[0, 8, -25]} color="#ff0000" count={50} />
-      <Fans position={[55, 8, 0]} color="#0066ff" count={30} />
-      <Fans position={[-55, 8, 0]} color="#ff0000" count={30} />
+      {/* South exterior */}
+      <mesh position={[0, 8, -fieldWidth/2 - standDepth - 15]}>
+        <boxGeometry args={[fieldLength + 40, 16, 5]} />
+        <meshLambertMaterial color="#999999" />
+      </mesh>
+      
+      {/* East exterior */}
+      <mesh position={[fieldLength/2 + standDepth + 15, 8, 0]}>
+        <boxGeometry args={[5, 16, fieldWidth + 40]} />
+        <meshLambertMaterial color="#999999" />
+      </mesh>
+      
+      {/* West exterior */}
+      <mesh position={[-fieldLength/2 - standDepth - 15, 8, 0]}>
+        <boxGeometry args={[5, 16, fieldWidth + 40]} />
+        <meshLambertMaterial color="#999999" />
+      </mesh>
+
+      {/* Fans in Stands */}
+      {generateFans.map((fan, index) => (
+        <group
+          key={index}
+          ref={(ref) => {
+            if (ref) fanGroupsRef.current[index] = ref;
+          }}
+          position={fan.position}
+        >
+          {/* Fan body */}
+          <mesh>
+            <cylinderGeometry args={[0.15, 0.15, 0.8]} />
+            <meshLambertMaterial color={fan.color} />
+          </mesh>
+          {/* Fan head */}
+          <mesh position={[0, 0.6, 0]}>
+            <sphereGeometry args={[0.12]} />
+            <meshLambertMaterial color="#ffdbac" />
+          </mesh>
+          {/* Fan arms (sometimes raised) */}
+          <mesh position={[0.2, 0.3, 0]} rotation={[0, 0, Math.random() * Math.PI/4]}>
+            <cylinderGeometry args={[0.03, 0.03, 0.4]} />
+            <meshLambertMaterial color="#ffdbac" />
+          </mesh>
+          <mesh position={[-0.2, 0.3, 0]} rotation={[0, 0, -Math.random() * Math.PI/4]}>
+            <cylinderGeometry args={[0.03, 0.03, 0.4]} />
+            <meshLambertMaterial color="#ffdbac" />
+          </mesh>
+        </group>
+      ))}
+
+      {/* Stadium Features */}
+      
+      {/* Goal Posts */}
+      <group position={[0, 0, fieldWidth/2]}>
+        <mesh position={[-3, 4, 0]}>
+          <cylinderGeometry args={[0.1, 0.1, 8]} />
+          <meshLambertMaterial color="#ffffff" />
+        </mesh>
+        <mesh position={[3, 4, 0]}>
+          <cylinderGeometry args={[0.1, 0.1, 8]} />
+          <meshLambertMaterial color="#ffffff" />
+        </mesh>
+        <mesh position={[0, 8, 0]}>
+          <cylinderGeometry args={[0.1, 0.1, 6]} />
+          <meshLambertMaterial color="#ffffff" />
+        </mesh>
+      </group>
+
+      <group position={[0, 0, -fieldWidth/2]}>
+        <mesh position={[-3, 4, 0]}>
+          <cylinderGeometry args={[0.1, 0.1, 8]} />
+          <meshLambertMaterial color="#ffffff" />
+        </mesh>
+        <mesh position={[3, 4, 0]}>
+          <cylinderGeometry args={[0.1, 0.1, 8]} />
+          <meshLambertMaterial color="#ffffff" />
+        </mesh>
+        <mesh position={[0, 8, 0]}>
+          <cylinderGeometry args={[0.1, 0.1, 6]} />
+          <meshLambertMaterial color="#ffffff" />
+        </mesh>
+      </group>
+
+      {/* Floodlights */}
+      {[
+        [-fieldLength/2 - 20, 35, fieldWidth/2 + 20],
+        [fieldLength/2 + 20, 35, fieldWidth/2 + 20],
+        [-fieldLength/2 - 20, 35, -fieldWidth/2 - 20],
+        [fieldLength/2 + 20, 35, -fieldWidth/2 - 20]
+      ].map((pos, i) => (
+        <group key={i} position={pos}>
+          {/* Light pole */}
+          <mesh>
+            <cylinderGeometry args={[0.5, 0.8, 35]} />
+            <meshLambertMaterial color="#666666" />
+          </mesh>
+          {/* Light fixture */}
+          <mesh position={[0, 17, 0]}>
+            <boxGeometry args={[3, 1, 2]} />
+            <meshLambertMaterial color="#ffff88" emissive="#ffff44" />
+          </mesh>
+          {/* Light beam */}
+          <spotLight
+            position={[0, 15, 0]}
+            target-position={[0, 0, 0]}
+            intensity={0.3}
+            angle={Math.PI / 4}
+            penumbra={0.3}
+            distance={100}
+            color="#ffffff"
+          />
+        </group>
+      ))}
+
+      {/* Scoreboard */}
+      <group position={[0, 30, fieldWidth/2 + 25]}>
+        <mesh>
+          <boxGeometry args={[20, 8, 2]} />
+          <meshLambertMaterial color="#000033" emissive="#001122" />
+        </mesh>
+        {/* Score display effect */}
+        <mesh position={[0, 0, 1.1]}>
+          <planeGeometry args={[18, 6]} />
+          <meshLambertMaterial color="#00ff00" emissive="#004400" />
+        </mesh>
+      </group>
+
+      {/* Stadium Atmosphere Effects */}
+      
+      {/* Confetti when goals are scored */}
+      {(homeScore > 0 || awayScore > 0) && (
+        <group>
+          {Array.from({ length: 100 }, (_, i) => (
+            <mesh
+              key={i}
+              position={[
+                (Math.random() - 0.5) * 100,
+                Math.random() * 20 + 10,
+                (Math.random() - 0.5) * 70
+              ]}
+            >
+              <boxGeometry args={[0.1, 0.1, 0.02]} />
+              <meshLambertMaterial color={Math.random() > 0.5 ? "#ff0000" : "#0066ff"} />
+            </mesh>
+          ))}
+        </group>
+      )}
+
+      {/* Stadium Sound Effects Visualization */}
+      <group>
+        {/* Sound waves from crowd */}
+        {Array.from({ length: 5 }, (_, i) => (
+          <mesh
+            key={i}
+            position={[0, 15, 0]}
+            scale={[1 + i * 0.3, 1 + i * 0.3, 1 + i * 0.3]}
+          >
+            <sphereGeometry args={[20, 8, 8]} />
+            <meshLambertMaterial
+              color="#ffffff"
+              transparent
+              opacity={0.02 - i * 0.003}
+              wireframe
+            />
+          </mesh>
+        ))}
+      </group>
     </group>
   );
 }

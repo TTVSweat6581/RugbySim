@@ -29,12 +29,12 @@ export function MainMenu() {
 
         <div className="space-y-4">
           <button
-            onClick={startQuickMatch}
+            onClick={() => setGameMode("team-selection")}
             className="w-full bg-blue-600 hover:bg-blue-700 text-white font-bold py-4 px-6 rounded-lg transition-colors"
           >
             <div className="text-left">
               <div className="text-xl">⚡ Quick Match</div>
-              <div className="text-sm opacity-80">Single game against AI</div>
+              <div className="text-sm opacity-80">Choose teams and play against AI</div>
             </div>
           </button>
 

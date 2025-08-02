@@ -14,7 +14,22 @@ interface AIPlayerProps {
 
 export function AIPlayer({ id, position, team, color, rugbyNumber }: AIPlayerProps) {
   const meshRef = useRef<THREE.Group>(null);
-  const { playerPosition, ballPosition, hasBall, setBallPosition, setHasBall, setRuckActive, ruckActive, ruckPosition, ballCarrier } = useRugby();
+  const { 
+    playerPosition, 
+    ballPosition, 
+    hasBall, 
+    setBallPosition, 
+    setHasBall, 
+    setRuckActive, 
+    ruckActive, 
+    ruckPosition, 
+    ballCarrier,
+    homeTeamColor,
+    awayTeamColor
+  } = useRugby();
+  
+  // Use team colors from selection
+  const actualColor = team === "player" ? homeTeamColor : awayTeamColor;
   
   // Get rugby-specific skills if position number is provided
   const rugbySkills = useMemo(() => {
@@ -222,7 +237,7 @@ export function AIPlayer({ id, position, team, color, rugbyNumber }: AIPlayerPro
         {/* Torso */}
         <mesh castShadow position={[0, 1.1, 0]}>
           <boxGeometry args={[0.7, 0.9, 0.35]} />
-          <meshLambertMaterial color={ballCarrier === id ? "#ffff00" : color} />
+          <meshLambertMaterial color={ballCarrier === id ? "#ffff00" : actualColor} />
         </mesh>
         
         {/* Head */}

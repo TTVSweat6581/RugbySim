@@ -3,7 +3,7 @@ import { subscribeWithSelector } from "zustand/middleware";
 import * as THREE from "three";
 
 export type GameState = "ready" | "playing" | "ended";
-export type GameMode = "menu" | "quick-match" | "tournament" | "training" | "multiplayer" | "customize" | "career";
+export type GameMode = "menu" | "quick-match" | "tournament" | "training" | "multiplayer" | "customize" | "career" | "team-selection";
 
 interface PlayerStats {
   tries: number;
@@ -30,6 +30,14 @@ interface TournamentState {
 interface RugbyState {
   gameState: GameState;
   gameMode: GameMode;
+  
+  // Team selection
+  selectedHomeTeam?: string;
+  selectedAwayTeam?: string;
+  homeTeamName: string;
+  awayTeamName: string;
+  homeTeamColor: string;
+  awayTeamColor: string;
   gameTimer: number;
   matchDuration: number; // Duration in seconds for each match
   homeScore: number;
@@ -103,6 +111,11 @@ interface RugbyState {
   releaseKick: (direction: THREE.Vector3) => void;
   updateBallPhysics: (delta: number) => void;
   passToTeammate: (direction: THREE.Vector3) => void;
+  
+  // Team selection actions
+  setSelectedTeams: (homeTeamId: string, awayTeamId: string) => void;
+  setTeamNames: (homeName: string, awayName: string) => void;
+  setTeamColors: (homeColor: string, awayColor: string) => void;
 }
 
 export const useRugby = create<RugbyState>()(
@@ -122,6 +135,14 @@ export const useRugby = create<RugbyState>()(
       opponentNames: ["England", "France", "Ireland", "Scotland", "Wales"],
     },
     resetMessage: "",
+    
+    // Team selection defaults
+    selectedHomeTeam: undefined,
+    selectedAwayTeam: undefined,
+    homeTeamName: "Home Team",
+    awayTeamName: "Away Team", 
+    homeTeamColor: "#0066CC",
+    awayTeamColor: "#CC0000",
     
     playerPosition: new THREE.Vector3(-40, 1, 0),
     playerStats: {
@@ -509,6 +530,28 @@ export const useRugby = create<RugbyState>()(
         penaltyTime: Date.now()
       });
       console.log(`Penalty called: ${reason}`);
+    },
+    
+    // Team selection actions
+    setSelectedTeams: (homeTeamId: string, awayTeamId: string) => {
+      set({ 
+        selectedHomeTeam: homeTeamId, 
+        selectedAwayTeam: awayTeamId 
+      });
+    },
+    
+    setTeamNames: (homeName: string, awayName: string) => {
+      set({ 
+        homeTeamName: homeName, 
+        awayTeamName: awayName 
+      });
+    },
+    
+    setTeamColors: (homeColor: string, awayColor: string) => {
+      set({ 
+        homeTeamColor: homeColor, 
+        awayTeamColor: awayColor 
+      });
     },
   }))
 );

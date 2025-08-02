@@ -15,6 +15,7 @@ import { TrainingMode } from "./TrainingMode";
 import { RugbyTechniques, RugbyTechniqueUI } from "./RugbyTechniques";
 import { RugbyPhysicsSystem } from "./RugbyPhysics";
 import { RugbyKeyControls } from "./RugbyKeyControls";
+import { TeamSelection } from "./TeamSelection";
 import { PerformanceOptimizer } from "./PerformanceOptimizer";
 import { GameplayEnhancements, PredictiveAI, NetworkOptimization } from "./GameplayEnhancements";
 import { BugFixes, MemoryLeakPrevention, PerformanceMonitor } from "./BugFixes";
@@ -35,7 +36,18 @@ function getAwayPositionForNumber(number: number): [number, number, number] {
 }
 
 export function GameScene() {
-  const { gameState, gameMode, startGame, weatherType, weatherIntensity } = useRugby();
+  const { 
+    gameState, 
+    gameMode, 
+    startGame, 
+    weatherType, 
+    weatherIntensity,
+    setGameMode,
+    setSelectedTeams,
+    setTeamNames,
+    setTeamColors,
+    startQuickMatch
+  } = useRugby();
   const { backgroundMusic, isMuted } = useAudio();
   
   console.log(`🎮 GameScene rendering - Mode: ${gameMode}, State: ${gameState}`);
@@ -53,6 +65,24 @@ export function GameScene() {
       startGame();
     }
   }, [gameState, gameMode, startGame]);
+
+  // Team selection handler
+  const handleTeamSelected = (homeTeam: any, awayTeam: any) => {
+    setSelectedTeams(homeTeam.id, awayTeam.id);
+    setTeamNames(homeTeam.name, awayTeam.name);
+    setTeamColors(homeTeam.primaryColor, awayTeam.primaryColor);
+    startQuickMatch();
+  };
+
+  // Show team selection screen
+  if (gameMode === "team-selection") {
+    return (
+      <TeamSelection 
+        onTeamSelected={handleTeamSelected}
+        onBack={() => setGameMode("menu")}
+      />
+    );
+  }
 
   return (
     <>

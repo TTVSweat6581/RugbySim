@@ -15,7 +15,11 @@ export function GameUI() {
     kickPower,
     restartGame,
     setGameMode,
-    resetMessage
+    resetMessage,
+    homeTeamName,
+    awayTeamName,
+    homeScore,
+    awayScore
   } = useRugby();
 
   const { toggleMute, isMuted } = useAudio();
@@ -38,6 +42,13 @@ export function GameUI() {
           </div>
           <div className="text-xs mt-2 text-gray-300">
             Get to the try zone with the ball to score!
+          </div>
+          
+          {/* Score display */}
+          <div className="mt-3 text-center bg-gray-900/50 rounded p-2">
+            <div className="text-lg font-bold">
+              {homeTeamName} {homeScore} - {awayScore} {awayTeamName}
+            </div>
           </div>
           
           {/* Real-time status indicators */}

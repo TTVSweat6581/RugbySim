@@ -38,7 +38,8 @@ export function Player() {
     kickPower,
     startKickCharging,
     releaseKick,
-    passToTeammate
+    passToTeammate,
+    homeTeamColor
   } = useRugby();
   const { playHit, playSuccess } = useAudio();
   const [, getKeys] = useKeyboardControls<Controls>();
@@ -175,7 +176,7 @@ export function Player() {
         {/* Torso */}
         <mesh castShadow position={[0, 1.2, 0]}>
           <boxGeometry args={[0.8, 1.0, 0.4]} />
-          <meshLambertMaterial color={hasBall ? "#00ff00" : "#0066ff"} />
+          <meshLambertMaterial color={hasBall ? "#00ff00" : homeTeamColor} />
         </mesh>
         
         {/* Head */}
@@ -197,11 +198,11 @@ export function Player() {
         {/* Legs */}
         <mesh castShadow position={[-0.2, 0.4, 0]}>
           <cylinderGeometry args={[0.1, 0.1, 0.8]} />
-          <meshLambertMaterial color={hasBall ? "#00ff00" : "#0066ff"} />
+          <meshLambertMaterial color={hasBall ? "#00ff00" : homeTeamColor} />
         </mesh>
         <mesh castShadow position={[0.2, 0.4, 0]}>
           <cylinderGeometry args={[0.1, 0.1, 0.8]} />
-          <meshLambertMaterial color={hasBall ? "#00ff00" : "#0066ff"} />
+          <meshLambertMaterial color={hasBall ? "#00ff00" : homeTeamColor} />
         </mesh>
         
         {/* Rugby boots */}

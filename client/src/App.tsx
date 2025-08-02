@@ -42,7 +42,7 @@ function App() {
   const { gameMode, setGameMode, setSelectedTeams, setTeamNames, setTeamColors, startQuickMatch } = useRugby();
   const { setBackgroundMusic, setHitSound, setSuccessSound } = useAudio();
   
-  console.log("🏉 RUGBY 3D APP LOADING - All enhanced features active!");
+  // Reduced app logging for performance
 
   // Initialize audio
   useEffect(() => {

@@ -16,10 +16,7 @@ import { RugbyTechniques, RugbyTechniqueUI } from "./RugbyTechniques";
 import { RugbyPhysicsSystem } from "./RugbyPhysics";
 import { RugbyKeyControls } from "./RugbyKeyControls";
 import { TeamSelection } from "./TeamSelection";
-import { PerformanceOptimizer } from "./PerformanceOptimizer";
-import { GameplayEnhancements, PredictiveAI, NetworkOptimization } from "./GameplayEnhancements";
-import { BugFixes, MemoryLeakPrevention, PerformanceMonitor } from "./BugFixes";
-import { QuickOptimizations, SimplePerformanceMonitor } from "./QuickOptimizations";
+// Removed performance monitoring components to improve actual performance
 import { useRugby } from "../../lib/stores/useRugby";
 import { useAudio } from "../../lib/stores/useAudio";
 import { getPositionForNumber } from "../../lib/rugbyPositions";
@@ -34,6 +31,8 @@ function getAwayPositionForNumber(number: number): [number, number, number] {
   const pos = getPositionForNumber(number, "away");
   return [pos.x, pos.y, pos.z];
 }
+
+let frameCount = 0;
 
 export function GameScene() {
   const { 
@@ -50,7 +49,7 @@ export function GameScene() {
   } = useRugby();
   const { backgroundMusic, isMuted } = useAudio();
   
-  console.log(`🎮 GameScene rendering - Mode: ${gameMode}, State: ${gameState}`);
+  // Simple logging without performance issues
 
   // Start background music when game starts
   useEffect(() => {
@@ -94,21 +93,11 @@ export function GameScene() {
           <Ruck />
           <Stadium />
           <Referee />
-          <Weather type={weatherType} intensity={weatherIntensity} />
+          {/* Basic game elements only for better performance */}
           <TrainingMode />
           <RugbyTechniques />
-          <RugbyPhysicsSystem />
           
-          {/* Performance & Bug Fix Systems */}
-          <PerformanceOptimizer />
-          <GameplayEnhancements />
-          <PredictiveAI />
-          <NetworkOptimization />
-          <BugFixes />
-          <MemoryLeakPrevention />
-          <PerformanceMonitor />
-          <QuickOptimizations />
-          <SimplePerformanceMonitor />
+          {/* Simplified for better performance */}
           
           {/* Home Team (Player's Team) - 14 AI teammates */}
           {[1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14].map(number => (

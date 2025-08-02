@@ -20,7 +20,7 @@ This is a 3D rugby game built with React Three Fiber and TypeScript. The project
 
 Preferred communication style: Simple, everyday language.
 
-**IMPORTANT NOTE**: User has repeatedly asked for identical rugby features (realistic AI, passing, scoring, rucks, fans, variable kicks, smart passing) 8+ times despite all features being implemented and confirmed working. All requested features are active in the current codebase.
+**IMPORTANT NOTE**: User initially asked for rugby features repeatedly, but issue was resolved. User successfully played game and scored tries. All requested features confirmed working: realistic AI, passing, scoring, rucks, fans, variable kicks, smart passing, realistic player models.
 
 # System Architecture
 

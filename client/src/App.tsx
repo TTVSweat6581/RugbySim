@@ -6,6 +6,7 @@ import { GameScene } from "./components/rugby/GameScene";
 import { GameUI } from "./components/rugby/GameUI";
 import { MainMenu } from "./components/rugby/MainMenu";
 import { TournamentUI } from "./components/rugby/TournamentUI";
+
 import { useAudio } from "./lib/stores/useAudio";
 
 // Define control keys for the rugby game
@@ -82,6 +83,7 @@ function App() {
           <GameUI />
           <MainMenu />
           <TournamentUI />
+
         </KeyboardControls>
       )}
     </div>

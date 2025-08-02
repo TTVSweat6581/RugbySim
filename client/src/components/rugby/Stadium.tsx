@@ -23,8 +23,11 @@ export function Stadium() {
         <meshLambertMaterial color="#8B4513" />
       </mesh>
       
-      {/* Stadium Fans */}
-      <Fans />
+      {/* Stadium Fans - Multiple sections */}
+      <Fans position={[0, 8, 25]} color="#0066ff" count={50} />
+      <Fans position={[0, 8, -25]} color="#ff0000" count={50} />
+      <Fans position={[55, 8, 0]} color="#0066ff" count={30} />
+      <Fans position={[-55, 8, 0]} color="#ff0000" count={30} />
     </group>
   );
 }

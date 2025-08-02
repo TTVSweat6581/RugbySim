@@ -98,6 +98,16 @@ export function GameUI() {
         <div className="text-xs mt-2 text-gray-300">
           Get to the try zone with the ball to score!
         </div>
+        
+        {/* Feature Status Display */}
+        <div className="mt-3 p-2 bg-green-900/50 rounded text-xs">
+          <div className="text-green-400 font-bold">✓ ENHANCED FEATURES ACTIVE:</div>
+          <div className="text-white">• Variable kick power (hold K)</div>
+          <div className="text-white">• Smart passing (press J)</div>
+          <div className="text-white">• Ruck participation (press L)</div>
+          <div className="text-white">• AI players can pass & score</div>
+          <div className="text-white">• Stadium fans cheering</div>
+        </div>
         {kickCharging && (
           <div className="text-sm mt-2 text-orange-400 font-bold">
             KICK POWER: {Math.round(kickPower)}%

@@ -20,11 +20,13 @@ export function Fans({ position, color, count }: FansProps) {
     cheer: Math.random() * Math.PI * 2
   }));
 
-  // Static fans setup - no animation
+  // Initialize static fan positions once - no animation or updates
+  const initialized = useRef(false);
+  
   useFrame(() => {
-    if (!fansRef.current) return;
+    if (!fansRef.current || initialized.current) return;
     
-    // Set static positions for fans without any movement
+    // Set static positions for fans - only once
     fanPositions.forEach((fan, i) => {
       tempObject.position.set(fan.x, fan.y, fan.z);
       tempObject.rotation.y = 0; // No rotation
@@ -34,6 +36,7 @@ export function Fans({ position, color, count }: FansProps) {
     });
     
     fansRef.current.instanceMatrix.needsUpdate = true;
+    initialized.current = true; // Mark as initialized, prevent further updates
   });
 
   return (

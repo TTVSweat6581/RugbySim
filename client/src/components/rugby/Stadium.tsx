@@ -14,18 +14,18 @@ export function Stadium() {
   const standHeight = 25;
   const standDepth = 15;
 
-  // Generate fan positions for each stand
+  // Simplified fan system for better performance (reduce from 4800 to 200 fans)
   const generateFans = useMemo(() => {
     const fans: { position: [number, number, number]; color: string; team: 'home' | 'away' }[] = [];
     
-    // North Stand (Home fans - blue)
-    for (let row = 0; row < 20; row++) {
-      for (let seat = 0; seat < 60; seat++) {
+    // North Stand (Home fans - blue) - 50 fans instead of 1200
+    for (let row = 0; row < 5; row++) {
+      for (let seat = 0; seat < 10; seat++) {
         fans.push({
           position: [
-            -30 + seat,
-            2 + row * 1.2,
-            fieldWidth/2 + 8 + row * 0.8
+            -25 + seat * 5,
+            5 + row * 3,
+            fieldWidth/2 + 10 + row * 2
           ],
           color: "#0066ff",
           team: 'home'
@@ -33,14 +33,14 @@ export function Stadium() {
       }
     }
 
-    // South Stand (Away fans - red)
-    for (let row = 0; row < 20; row++) {
-      for (let seat = 0; seat < 60; seat++) {
+    // South Stand (Away fans - red) - 50 fans instead of 1200
+    for (let row = 0; row < 5; row++) {
+      for (let seat = 0; seat < 10; seat++) {
         fans.push({
           position: [
-            -30 + seat,
-            2 + row * 1.2,
-            -fieldWidth/2 - 8 - row * 0.8
+            -25 + seat * 5,
+            5 + row * 3,
+            -fieldWidth/2 - 10 - row * 2
           ],
           color: "#ff0000",
           team: 'away'
@@ -48,15 +48,15 @@ export function Stadium() {
       }
     }
 
-    // East Stand (Mixed fans)
-    for (let row = 0; row < 15; row++) {
-      for (let seat = 0; seat < 40; seat++) {
+    // East Stand (Mixed fans) - 50 fans instead of 600
+    for (let row = 0; row < 5; row++) {
+      for (let seat = 0; seat < 10; seat++) {
         const isHome = Math.random() > 0.5;
         fans.push({
           position: [
-            fieldLength/2 + 8 + row * 0.8,
-            2 + row * 1.2,
-            -20 + seat
+            fieldLength/2 + 10 + row * 2,
+            5 + row * 3,
+            -20 + seat * 4
           ],
           color: isHome ? "#0066ff" : "#ff0000",
           team: isHome ? 'home' : 'away'
@@ -64,15 +64,15 @@ export function Stadium() {
       }
     }
 
-    // West Stand (Mixed fans)
-    for (let row = 0; row < 15; row++) {
-      for (let seat = 0; seat < 40; seat++) {
+    // West Stand (Mixed fans) - 50 fans instead of 600
+    for (let row = 0; row < 5; row++) {
+      for (let seat = 0; seat < 10; seat++) {
         const isHome = Math.random() > 0.5;
         fans.push({
           position: [
-            -fieldLength/2 - 8 - row * 0.8,
-            2 + row * 1.2,
-            -20 + seat
+            -fieldLength/2 - 10 - row * 2,
+            5 + row * 3,
+            -20 + seat * 4
           ],
           color: isHome ? "#0066ff" : "#ff0000",
           team: isHome ? 'home' : 'away'

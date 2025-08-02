@@ -76,19 +76,15 @@ export function Player() {
     
     if (keys.forward) {
       moveVector.z -= 1;
-      console.log("Moving forward");
     }
     if (keys.backward) {
       moveVector.z += 1;
-      console.log("Moving backward");
     }
     if (keys.leftward) {
       moveVector.x -= 1;
-      console.log("Moving left");
     }
     if (keys.rightward) {
       moveVector.x += 1;
-      console.log("Moving right");
     }
 
     moveVector.normalize();

@@ -99,8 +99,8 @@ export function GameScene() {
           
           {/* Simplified for better performance */}
           
-          {/* Home Team (Player's Team) - 14 AI teammates */}
-          {[1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14].map(number => (
+          {/* Reduced AI players for better performance - 7v7 instead of 15v15 */}
+          {[1, 2, 3, 4, 5, 6, 7].map(number => (
             <AIPlayer
               key={`home-${number}`}
               id={`home-${number}`}
@@ -111,8 +111,8 @@ export function GameScene() {
             />
           ))}
           
-          {/* Away Team (Opponents) - 15 AI players */}
-          {[1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15].map(number => (
+          {/* Away Team (Opponents) - 7 AI players */}
+          {[1, 2, 3, 4, 5, 6, 7].map(number => (
             <AIPlayer
               key={`away-${number}`}
               id={`away-${number}`}

@@ -26,7 +26,23 @@ export function TeamSelection({ onTeamSelected, onBack }: TeamSelectionProps) {
 
   return (
     <div className="min-h-screen bg-gradient-to-b from-green-800 to-green-600 flex flex-col items-center justify-center p-4">
-      <div className="bg-black/80 text-white p-8 rounded-lg max-w-4xl w-full">
+      {/* Top Continue Button */}
+      <div className="fixed top-4 left-1/2 transform -translate-x-1/2 z-50">
+        {canStartMatch ? (
+          <button
+            onClick={handleStartMatch}
+            className="px-8 py-3 bg-green-600 hover:bg-green-700 text-white font-bold text-lg rounded-lg transition-all transform hover:scale-105 shadow-lg animate-bounce"
+          >
+            🏉 CONTINUE TO GAME 🏉
+          </button>
+        ) : (
+          <div className="px-8 py-3 bg-gray-700 text-gray-400 font-bold text-lg rounded-lg">
+            Select both teams to continue
+          </div>
+        )}
+      </div>
+
+      <div className="bg-black/80 text-white p-8 rounded-lg max-w-4xl w-full mt-16">
         <div className="text-center mb-8">
           <h1 className="text-4xl font-bold mb-2">🏉 Team Selection</h1>
           <p className="text-xl text-gray-300">Choose your teams for the match</p>

@@ -43,7 +43,7 @@ export function Referee() {
       {/* Whistle */}
       <mesh position={[0, 1.8, 0.2]} castShadow>
         <cylinderGeometry args={[0.03, 0.03, 0.1]} />
-        <meshLambertMaterial color="#silver" />
+        <meshLambertMaterial color="#c0c0c0" />
       </mesh>
       
       {/* Arms */}

@@ -3,10 +3,13 @@
 This is a 3D rugby game built with React Three Fiber and TypeScript. The project features an immersive rugby experience with 3D graphics, physics simulation, AI opponents, and audio feedback. Players can move around a rugby field, control the ball, compete against AI players, and score tries in a full rugby game simulation.
 
 ## Recent Changes
-- **Game Mode System**: Added main menu with Quick Match (5 min) and Tournament (5 matches, 3 min each) options
-- **Auto-Reset on Try**: Game automatically resets positions after scoring a try, keeping scores intact
-- **Tournament Progress**: Track wins/losses through 5 matches against different teams with final championship screen
-- **Enhanced UI**: Added countdown timers, match progress displays, and reset notifications
+- **Enhanced Rugby Realism**: AI players now have position-specific skills and realistic behavior patterns
+- **Stadium Atmosphere**: Added animated fans in team colors with stadium structure for immersive experience
+- **Advanced Ball Physics**: Realistic ball movement with gravity, bouncing, and proper passing/kicking trajectories
+- **Variable Kick Power**: Hold K button to charge kick power - longer hold creates more powerful, longer-distance kicks
+- **Intelligent Passing**: Press J to pass directly to nearest teammate instead of random direction
+- **Ruck Participation**: Press L near rucks to join the action, enhancing tactical gameplay
+- **Enhanced UI**: Real-time kick power indicator, ruck status, and improved control instructions
 
 # User Preferences
 

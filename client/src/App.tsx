@@ -6,7 +6,9 @@ import { GameScene } from "./components/rugby/GameScene";
 import { GameUI } from "./components/rugby/GameUI";
 import { MainMenu } from "./components/rugby/MainMenu";
 import { TournamentUI } from "./components/rugby/TournamentUI";
+import { TeamSelection } from "./components/rugby/TeamSelection";
 import { FeatureStatus } from "./components/rugby/FeatureStatus";
+import { useRugby } from "./lib/stores/useRugby";
 import { useAudio } from "./lib/stores/useAudio";
 
 // Define control keys for the rugby game
@@ -37,6 +39,7 @@ const controls = [
 // Main App component
 function App() {
   const [showCanvas, setShowCanvas] = useState(false);
+  const { gameMode, setGameMode, setSelectedTeams, setTeamNames, setTeamColors, startQuickMatch } = useRugby();
   const { setBackgroundMusic, setHitSound, setSuccessSound } = useAudio();
   
   console.log("🏉 RUGBY 3D APP LOADING - All enhanced features active!");
@@ -56,6 +59,24 @@ function App() {
     
     setShowCanvas(true);
   }, [setBackgroundMusic, setHitSound, setSuccessSound]);
+
+  // Team selection handler
+  const handleTeamSelected = (homeTeam: any, awayTeam: any) => {
+    setSelectedTeams(homeTeam.id, awayTeam.id);
+    setTeamNames(homeTeam.name, awayTeam.name);
+    setTeamColors(homeTeam.primaryColor, awayTeam.primaryColor);
+    startQuickMatch();
+  };
+
+  // Show team selection screen outside Canvas
+  if (gameMode === "team-selection") {
+    return (
+      <TeamSelection 
+        onTeamSelected={handleTeamSelected}
+        onBack={() => setGameMode("menu")}
+      />
+    );
+  }
 
   return (
     <div style={{ width: '100vw', height: '100vh', position: 'relative', overflow: 'hidden' }}>

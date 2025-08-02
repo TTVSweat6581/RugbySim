@@ -66,23 +66,7 @@ export function GameScene() {
     }
   }, [gameState, gameMode, startGame]);
 
-  // Team selection handler
-  const handleTeamSelected = (homeTeam: any, awayTeam: any) => {
-    setSelectedTeams(homeTeam.id, awayTeam.id);
-    setTeamNames(homeTeam.name, awayTeam.name);
-    setTeamColors(homeTeam.primaryColor, awayTeam.primaryColor);
-    startQuickMatch();
-  };
 
-  // Show team selection screen
-  if (gameMode === "team-selection") {
-    return (
-      <TeamSelection 
-        onTeamSelected={handleTeamSelected}
-        onBack={() => setGameMode("menu")}
-      />
-    );
-  }
 
   return (
     <>

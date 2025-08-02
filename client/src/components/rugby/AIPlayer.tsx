@@ -120,7 +120,8 @@ export function AIPlayer({ id, position, team, color, rugbyNumber }: AIPlayerPro
     if (ballCarrier === id && team === "opponent") {
       if (aiPosition.current.x < -45 && Math.random() < 0.01) {
         // Opponent scores!
-        set((state) => ({ awayScore: state.awayScore + 5 }));
+        const { scorePoints } = useRugby.getState();
+        scorePoints("away", 5);
         console.log(`${id} scores a try for the away team! +5 points`);
         setHasBall(false);
         setBallPosition(new THREE.Vector3(0, 0.5, 0)); // Reset to center
@@ -131,7 +132,8 @@ export function AIPlayer({ id, position, team, color, rugbyNumber }: AIPlayerPro
     if (ballCarrier === id && team === "player") {
       if (aiPosition.current.x > 45 && Math.random() < 0.01) {
         // Teammate scores!
-        set((state) => ({ homeScore: state.homeScore + 5 }));
+        const { scorePoints } = useRugby.getState();
+        scorePoints("home", 5);
         console.log(`${id} scores a try for the home team! +5 points`);
         setHasBall(false);
         setBallPosition(new THREE.Vector3(0, 0.5, 0)); // Reset to center

@@ -1,4 +1,4 @@
-import { useRef, useEffect } from "react";
+import { useRef, useEffect, useState } from "react";
 import { useFrame } from "@react-three/fiber";
 import { useKeyboardControls } from "@react-three/drei";
 import { useRugby } from "../../lib/stores/useRugby";
@@ -19,9 +19,30 @@ enum Controls {
 
 export function Player() {
   const meshRef = useRef<THREE.Mesh>(null);
-  const { playerPosition, setPlayerPosition, ballPosition, setBallPosition, hasBall, setHasBall, playerStats, canScore, attemptTry, ruckActive, updateRuck } = useRugby();
+  const { 
+    playerPosition, 
+    setPlayerPosition, 
+    ballPosition, 
+    setBallPosition, 
+    hasBall, 
+    setHasBall, 
+    playerStats, 
+    canScore, 
+    attemptTry, 
+    ruckActive, 
+    updateRuck,
+    joinRuck,
+    leaveRuck,
+    playerInRuck,
+    kickCharging,
+    kickPower,
+    startKickCharging,
+    releaseKick,
+    passToTeammate
+  } = useRugby();
   const { playHit, playSuccess } = useAudio();
   const [, getKeys] = useKeyboardControls<Controls>();
+  const [kickHeld, setKickHeld] = useState(false);
 
   const velocity = useRef(new THREE.Vector3());
   const lastPassTime = useRef(0);
@@ -34,10 +55,19 @@ export function Player() {
     // Update ruck timer
     updateRuck(delta);
     
-    // Can't move during ruck
-    if (ruckActive) return;
-
     const keys = getKeys();
+    
+    // Handle ruck participation
+    if (ruckActive && !playerInRuck) {
+      if (keys.tackle && playerPosition.distanceTo(new THREE.Vector3(0, 0, 0)) < 5) {
+        joinRuck();
+      }
+    } else if (playerInRuck && !keys.tackle) {
+      leaveRuck();
+    }
+
+    // Can't move during ruck if in it
+    if (playerInRuck) return;
     const speed = keys.sprint ? 8 : 5;
     
     // Movement
@@ -90,55 +120,26 @@ export function Player() {
     // Actions
     const currentTime = state.clock.elapsedTime;
 
-    // Pass - now passes in the direction the player is moving
-    if (keys.pass && hasBall && currentTime - lastPassTime.current > 0.5) {
-      console.log("Passing ball");
-      
-      // Calculate pass direction based on player movement or forward by default
-      let passDirection = new THREE.Vector3();
-      
-      if (velocity.current.length() > 0.1) {
-        // Pass in the direction of movement
-        passDirection.copy(velocity.current).normalize();
-      } else {
-        // Default forward pass
-        passDirection.set(1, 0, 0);
-      }
-      
-      // Add slight upward arc for realistic passing
-      passDirection.y = 0.3;
-      passDirection.normalize();
-      
-      // Launch ball with more power and arc
-      const newBallPos = new THREE.Vector3(
-        newPosition.x + passDirection.x * 8,
-        newPosition.y + passDirection.y * 4,
-        newPosition.z + passDirection.z * 8
-      );
-      
-      setBallPosition(newBallPos);
-      setHasBall(false);
-      playHit();
+    // Enhanced passing to teammates
+    if (keys.pass && hasBall && currentTime - lastPassTime.current > 1000) {
+      const passDirection = new THREE.Vector3(1, 0, 0);
+      passToTeammate(passDirection);
       lastPassTime.current = currentTime;
-      
-      // Update pass statistics
-      const { incrementStat } = useRugby.getState();
-      incrementStat('passes');
     }
 
-    // Kick
-    if (keys.kick && hasBall && currentTime - lastKickTime.current > 1) {
-      console.log("Kicking ball");
-      const kickDirection = new THREE.Vector3(1, 1, 0).normalize();
-      const newBallPos = new THREE.Vector3(
-        newPosition.x + kickDirection.x * 15,
-        newPosition.y + kickDirection.y * 8,
-        newPosition.z + kickDirection.z * 2
-      );
-      setBallPosition(newBallPos);
-      setHasBall(false);
-      playHit();
-      lastKickTime.current = currentTime;
+    // Enhanced kick system with power
+    if (keys.kick && hasBall) {
+      if (!kickHeld) {
+        startKickCharging();
+        setKickHeld(true);
+        console.log("Charging kick...");
+      }
+    } else if (kickHeld) {
+      // Release kick
+      const kickDirection = new THREE.Vector3(1, 0.3, 0).normalize();
+      releaseKick(kickDirection);
+      setKickHeld(false);
+      playHit?.();
     }
 
     // Try scoring
@@ -180,11 +181,27 @@ export function Player() {
         </mesh>
       )}
       
+      {/* Kick power indicator */}
+      {kickCharging && (
+        <mesh position={[0, 3.5, 0]} scale={[kickPower / 50, 0.1, 0.2]}>
+          <boxGeometry args={[1, 1, 1]} />
+          <meshLambertMaterial color="#ff6600" emissive="#ff6600" emissiveIntensity={0.5} />
+        </mesh>
+      )}
+      
       {/* Try scoring indicator */}
       {canScore && hasBall && (
         <mesh position={[0, 3, 0]}>
           <sphereGeometry args={[0.3]} />
           <meshLambertMaterial color="#00ff00" emissive="#00ff00" emissiveIntensity={0.5} />
+        </mesh>
+      )}
+      
+      {/* Ruck participation indicator */}
+      {playerInRuck && (
+        <mesh position={[0, 0.5, 0]}>
+          <cylinderGeometry args={[1.2, 1.2, 0.2]} />
+          <meshLambertMaterial color="#ff0000" emissive="#ff0000" emissiveIntensity={0.3} />
         </mesh>
       )}
     </group>

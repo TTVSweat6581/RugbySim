@@ -17,7 +17,10 @@ export function GameUI() {
     ballCarrier,
     tournament,
     setGameMode,
-    resetMessage
+    resetMessage,
+    kickCharging,
+    kickPower,
+    playerInRuck
   } = useRugby();
   const { toggleMute, isMuted } = useAudio();
 
@@ -85,9 +88,9 @@ export function GameUI() {
         <div className="text-sm space-y-1">
           <div>WASD / Arrows: Move</div>
           <div>Space: Sprint</div>
-          <div className="text-green-400">J: Pass Ball (directional)</div>
-          <div>K: Kick</div>
-          <div>L: Tackle</div>
+          <div className="text-green-400">J: Pass to teammate</div>
+          <div className="text-orange-400">K: Hold to charge kick power</div>
+          <div>L: Tackle / Join ruck</div>
           <div className={canScore && hasBall ? "text-yellow-400 font-bold" : ""}>
             E: Score Try {canScore && hasBall ? "(READY!)" : ""}
           </div>
@@ -95,9 +98,19 @@ export function GameUI() {
         <div className="text-xs mt-2 text-gray-300">
           Get to the try zone with the ball to score!
         </div>
-        {ruckActive && (
+        {kickCharging && (
           <div className="text-sm mt-2 text-orange-400 font-bold">
-            RUCK ACTIVE - Wait for ball to emerge
+            KICK POWER: {Math.round(kickPower)}%
+          </div>
+        )}
+        {playerInRuck && (
+          <div className="text-sm mt-2 text-red-400 font-bold">
+            IN RUCK - Release L to leave
+          </div>
+        )}
+        {ruckActive && !playerInRuck && (
+          <div className="text-sm mt-2 text-yellow-400 font-bold">
+            RUCK ACTIVE - Press L to join
           </div>
         )}
         {ballCarrier && ballCarrier !== "player" && (

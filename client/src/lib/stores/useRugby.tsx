@@ -39,6 +39,8 @@ interface RugbyState {
   ballPosition: THREE.Vector3;
   hasBall: boolean;
   ballCarrier: string | null; // Track who has the ball
+  ballVelocity: THREE.Vector3;
+  ballInAir: boolean;
   
   // Try scoring state
   canScore: boolean;
@@ -48,6 +50,12 @@ interface RugbyState {
   ruckActive: boolean;
   ruckPosition: THREE.Vector3;
   ruckTimer: number;
+  playersInRuck: string[];
+  playerInRuck: boolean;
+  
+  // Kick power system
+  kickCharging: boolean;
+  kickPower: number;
   
   // Actions
   startGame: () => void;
@@ -60,6 +68,7 @@ interface RugbyState {
   resetTournament: () => void;
   setPlayerPosition: (position: THREE.Vector3) => void;
   setBallPosition: (position: THREE.Vector3) => void;
+  setBallVelocity: (velocity: THREE.Vector3) => void;
   setHasBall: (has: boolean, carrier?: string) => void;
   updateTimer: (delta: number) => void;
   scorePoints: (team: "home" | "away", points: number) => void;
@@ -68,6 +77,12 @@ interface RugbyState {
   attemptTry: () => boolean;
   setRuckActive: (active: boolean, position?: THREE.Vector3) => void;
   updateRuck: (delta: number) => void;
+  joinRuck: () => void;
+  leaveRuck: () => void;
+  startKickCharging: () => void;
+  releaseKick: (direction: THREE.Vector3) => void;
+  updateBallPhysics: (delta: number) => void;
+  passToTeammate: (direction: THREE.Vector3) => void;
 }
 
 export const useRugby = create<RugbyState>()(
@@ -97,6 +112,8 @@ export const useRugby = create<RugbyState>()(
     },
     
     ballPosition: new THREE.Vector3(-38, 0.5, 0),
+    ballVelocity: new THREE.Vector3(0, 0, 0),
+    ballInAir: false,
     hasBall: true,
     ballCarrier: "player",
     canScore: false,
@@ -104,6 +121,10 @@ export const useRugby = create<RugbyState>()(
     ruckActive: false,
     ruckPosition: new THREE.Vector3(0, 0, 0),
     ruckTimer: 0,
+    playersInRuck: [],
+    playerInRuck: false,
+    kickCharging: false,
+    kickPower: 0,
     
     startGame: () => set({ gameState: "playing" }),
     
@@ -145,6 +166,8 @@ export const useRugby = create<RugbyState>()(
     },
     
     setBallPosition: (position) => set({ ballPosition: position }),
+    
+    setBallVelocity: (velocity) => set({ ballVelocity: velocity }),
     
     setHasBall: (has, carrier) => set({ hasBall: has, ballCarrier: carrier || null }),
     
@@ -330,13 +353,109 @@ export const useRugby = create<RugbyState>()(
         opponentNames: ["England", "France", "Ireland", "Scotland", "Wales"],
       }
     }),
+    
+    // Ball physics and interaction
+    updateBallPhysics: (delta) => {
+      const { ballPosition, ballVelocity, ballInAir } = get();
+      if (ballInAir) {
+        const newPosition = ballPosition.clone();
+        const newVelocity = ballVelocity.clone();
+        
+        // Apply gravity and movement
+        newVelocity.y -= 9.81 * delta; // Gravity
+        newPosition.add(newVelocity.clone().multiplyScalar(delta));
+        
+        // Ground collision
+        if (newPosition.y <= 0.5) {
+          newPosition.y = 0.5;
+          newVelocity.multiplyScalar(0.6); // Bounce reduction
+          newVelocity.y = Math.abs(newVelocity.y) * 0.3; // Bounce up
+          
+          // Stop if velocity is low
+          if (newVelocity.length() < 2) {
+            set({ ballInAir: false, ballVelocity: new THREE.Vector3(0, 0, 0) });
+          }
+        }
+        
+        set({ ballPosition: newPosition, ballVelocity: newVelocity });
+      }
+    },
+    
+    // Passing to teammates
+    passToTeammate: (direction) => {
+      const { hasBall, ballCarrier, playerPosition } = get();
+      if (hasBall && ballCarrier === "player") {
+        const passVelocity = direction.clone().normalize().multiplyScalar(15);
+        passVelocity.y = 2; // Arc for the pass
+        
+        set({
+          ballVelocity: passVelocity,
+          ballInAir: true,
+          hasBall: false,
+          ballCarrier: null
+        });
+        
+        console.log("Ball passed to teammate!");
+      }
+    },
+    
+    // Kick system with power
+    startKickCharging: () => {
+      set({ kickCharging: true, kickPower: 0 });
+    },
+    
+    releaseKick: (direction) => {
+      const { kickCharging, kickPower, hasBall, ballCarrier } = get();
+      if (kickCharging && hasBall && ballCarrier === "player") {
+        const power = Math.min(kickPower, 100); // Max power 100
+        const kickVelocity = direction.clone().normalize().multiplyScalar(power * 0.3);
+        kickVelocity.y = power * 0.1; // Higher kicks with more power
+        
+        set({
+          ballVelocity: kickVelocity,
+          ballInAir: true,
+          hasBall: false,
+          ballCarrier: null,
+          kickCharging: false,
+          kickPower: 0
+        });
+        
+        console.log(`Ball kicked with ${power}% power!`);
+      }
+    },
+    
+    // Ruck participation
+    joinRuck: () => {
+      const { ruckActive, playerPosition, ruckPosition } = get();
+      if (ruckActive && playerPosition.distanceTo(ruckPosition) < 3) {
+        set((state) => ({
+          playerInRuck: true,
+          playersInRuck: [...state.playersInRuck, "player"]
+        }));
+        console.log("Player joined the ruck!");
+      }
+    },
+    
+    leaveRuck: () => {
+      set((state) => ({
+        playerInRuck: false,
+        playersInRuck: state.playersInRuck.filter(p => p !== "player")
+      }));
+    },
   }))
 );
 
-// Auto-update timer
+// Auto-update timer and ball physics
 setInterval(() => {
   const store = useRugby.getState();
   if (store.gameState === "playing") {
     store.updateTimer(1);
+    store.updateBallPhysics(1/60); // 60 FPS physics
+    
+    // Update kick power if charging
+    if (store.kickCharging) {
+      const newPower = Math.min(store.kickPower + 2, 100);
+      useRugby.setState({ kickPower: newPower });
+    }
   }
-}, 1000);
+}, 1000 / 60); // 60 FPS updates

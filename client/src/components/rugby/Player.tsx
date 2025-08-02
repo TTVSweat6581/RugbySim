@@ -18,7 +18,7 @@ enum Controls {
 }
 
 export function Player() {
-  const meshRef = useRef<THREE.Mesh>(null);
+  const meshRef = useRef<THREE.Group>(null);
   const { 
     playerPosition, 
     setPlayerPosition, 
@@ -170,10 +170,50 @@ export function Player() {
 
   return (
     <group ref={meshRef} position={[playerPosition.x, playerPosition.y, playerPosition.z]}>
-      <mesh castShadow>
-        <boxGeometry args={[1.5, 2, 0.8]} />
-        <meshLambertMaterial color={hasBall ? "#00ff00" : "#0066ff"} />
-      </mesh>
+      {/* Realistic player body */}
+      <group>
+        {/* Torso */}
+        <mesh castShadow position={[0, 1.2, 0]}>
+          <boxGeometry args={[0.8, 1.0, 0.4]} />
+          <meshLambertMaterial color={hasBall ? "#00ff00" : "#0066ff"} />
+        </mesh>
+        
+        {/* Head */}
+        <mesh castShadow position={[0, 2.1, 0]}>
+          <sphereGeometry args={[0.25]} />
+          <meshLambertMaterial color="#ffdbac" />
+        </mesh>
+        
+        {/* Arms */}
+        <mesh castShadow position={[-0.6, 1.2, 0]}>
+          <cylinderGeometry args={[0.08, 0.08, 0.8]} />
+          <meshLambertMaterial color="#ffdbac" />
+        </mesh>
+        <mesh castShadow position={[0.6, 1.2, 0]}>
+          <cylinderGeometry args={[0.08, 0.08, 0.8]} />
+          <meshLambertMaterial color="#ffdbac" />
+        </mesh>
+        
+        {/* Legs */}
+        <mesh castShadow position={[-0.2, 0.4, 0]}>
+          <cylinderGeometry args={[0.1, 0.1, 0.8]} />
+          <meshLambertMaterial color={hasBall ? "#00ff00" : "#0066ff"} />
+        </mesh>
+        <mesh castShadow position={[0.2, 0.4, 0]}>
+          <cylinderGeometry args={[0.1, 0.1, 0.8]} />
+          <meshLambertMaterial color={hasBall ? "#00ff00" : "#0066ff"} />
+        </mesh>
+        
+        {/* Rugby boots */}
+        <mesh castShadow position={[-0.2, 0.1, 0.15]}>
+          <boxGeometry args={[0.15, 0.1, 0.3]} />
+          <meshLambertMaterial color="#000000" />
+        </mesh>
+        <mesh castShadow position={[0.2, 0.1, 0.15]}>
+          <boxGeometry args={[0.15, 0.1, 0.3]} />
+          <meshLambertMaterial color="#000000" />
+        </mesh>
+      </group>
       
       {/* Ball carrier indicator */}
       {hasBall && (

@@ -13,7 +13,7 @@ interface AIPlayerProps {
 }
 
 export function AIPlayer({ id, position, team, color, rugbyNumber }: AIPlayerProps) {
-  const meshRef = useRef<THREE.Mesh>(null);
+  const meshRef = useRef<THREE.Group>(null);
   const { playerPosition, ballPosition, hasBall, setBallPosition, setHasBall, setRuckActive, ruckActive, ruckPosition, ballCarrier } = useRugby();
   
   // Get rugby-specific skills if position number is provided
@@ -215,10 +215,58 @@ export function AIPlayer({ id, position, team, color, rugbyNumber }: AIPlayerPro
 
   return (
     <group>
-      <mesh ref={meshRef} position={position} castShadow>
-        <boxGeometry args={[1.2, 1.8, 0.6]} />
-        <meshLambertMaterial color={ballCarrier === id ? "#ffff00" : color} />
-      </mesh>
+      <group ref={meshRef} position={position}>
+        {/* Realistic AI player body */}
+        {/* Torso */}
+        <mesh castShadow position={[0, 1.1, 0]}>
+          <boxGeometry args={[0.7, 0.9, 0.35]} />
+          <meshLambertMaterial color={ballCarrier === id ? "#ffff00" : color} />
+        </mesh>
+        
+        {/* Head */}
+        <mesh castShadow position={[0, 1.9, 0]}>
+          <sphereGeometry args={[0.22]} />
+          <meshLambertMaterial color="#ffdbac" />
+        </mesh>
+        
+        {/* Arms */}
+        <mesh castShadow position={[-0.5, 1.1, 0]}>
+          <cylinderGeometry args={[0.07, 0.07, 0.7]} />
+          <meshLambertMaterial color="#ffdbac" />
+        </mesh>
+        <mesh castShadow position={[0.5, 1.1, 0]}>
+          <cylinderGeometry args={[0.07, 0.07, 0.7]} />
+          <meshLambertMaterial color="#ffdbac" />
+        </mesh>
+        
+        {/* Legs */}
+        <mesh castShadow position={[-0.18, 0.35, 0]}>
+          <cylinderGeometry args={[0.09, 0.09, 0.7]} />
+          <meshLambertMaterial color={ballCarrier === id ? "#ffff00" : color} />
+        </mesh>
+        <mesh castShadow position={[0.18, 0.35, 0]}>
+          <cylinderGeometry args={[0.09, 0.09, 0.7]} />
+          <meshLambertMaterial color={ballCarrier === id ? "#ffff00" : color} />
+        </mesh>
+        
+        {/* Rugby boots */}
+        <mesh castShadow position={[-0.18, 0.08, 0.12]}>
+          <boxGeometry args={[0.12, 0.08, 0.25]} />
+          <meshLambertMaterial color="#000000" />
+        </mesh>
+        <mesh castShadow position={[0.18, 0.08, 0.12]}>
+          <boxGeometry args={[0.12, 0.08, 0.25]} />
+          <meshLambertMaterial color="#000000" />
+        </mesh>
+        
+        {/* Rugby number on back */}
+        {rugbyNumber && (
+          <mesh position={[0, 1.1, -0.2]} rotation={[0, Math.PI, 0]}>
+            <planeGeometry args={[0.3, 0.3]} />
+            <meshLambertMaterial color="#ffffff" />
+          </mesh>
+        )}
+      </group>
       
       {/* Ball carrier indicator for AI */}
       {ballCarrier === id && (

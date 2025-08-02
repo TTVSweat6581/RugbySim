@@ -57,6 +57,17 @@ interface RugbyState {
   kickCharging: boolean;
   kickPower: number;
   
+  // Weather system
+  weatherType: 'sunny' | 'rainy' | 'windy';
+  weatherIntensity: number;
+  
+  // Injury system
+  injuredPlayers: string[];
+  
+  // Referee state
+  lastPenalty: string | null;
+  penaltyTime: number;
+  
   // Actions
   startGame: () => void;
   endGame: () => void;
@@ -73,6 +84,9 @@ interface RugbyState {
   updateTimer: (delta: number) => void;
   scorePoints: (team: "home" | "away", points: number) => void;
   incrementStat: (stat: keyof PlayerStats) => void;
+  changeWeather: () => void;
+  addInjury: (playerId: string) => void;
+  callPenalty: (reason: string) => void;
   setCanScore: (canScore: boolean) => void;
   attemptTry: () => boolean;
   setRuckActive: (active: boolean, position?: THREE.Vector3) => void;
@@ -125,6 +139,13 @@ export const useRugby = create<RugbyState>()(
     playerInRuck: false,
     kickCharging: false,
     kickPower: 0,
+    
+    // Enhanced features
+    weatherType: 'sunny',
+    weatherIntensity: 0.3,
+    injuredPlayers: [],
+    lastPenalty: null,
+    penaltyTime: 0,
     
     startGame: () => set({ gameState: "playing" }),
     
@@ -442,6 +463,34 @@ export const useRugby = create<RugbyState>()(
         playerInRuck: false,
         playersInRuck: state.playersInRuck.filter(p => p !== "player")
       }));
+    },
+    
+    changeWeather: () => {
+      const weathers: ('sunny' | 'rainy' | 'windy')[] = ['sunny', 'rainy', 'windy'];
+      const currentWeather = get().weatherType;
+      const availableWeathers = weathers.filter(w => w !== currentWeather);
+      const newWeather = availableWeathers[Math.floor(Math.random() * availableWeathers.length)];
+      
+      set({ 
+        weatherType: newWeather,
+        weatherIntensity: 0.3 + Math.random() * 0.4 
+      });
+      console.log(`Weather changed to ${newWeather}!`);
+    },
+    
+    addInjury: (playerId) => {
+      set(state => ({
+        injuredPlayers: [...state.injuredPlayers, playerId]
+      }));
+      console.log(`Player ${playerId} is injured!`);
+    },
+    
+    callPenalty: (reason) => {
+      set({ 
+        lastPenalty: reason,
+        penaltyTime: Date.now()
+      });
+      console.log(`Penalty called: ${reason}`);
     },
   }))
 );

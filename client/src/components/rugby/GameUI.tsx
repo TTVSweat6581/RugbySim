@@ -1,5 +1,7 @@
 import { useRugby } from "../../lib/stores/useRugby";
 import { useAudio } from "../../lib/stores/useAudio";
+import { AdvancedUI } from "./AdvancedUI";
+import { WeatherControls } from "./WeatherControls";
 
 export function GameUI() {
   const { 
@@ -31,9 +33,12 @@ export function GameUI() {
   };
 
   return (
-    <div className="absolute inset-0 pointer-events-none">
-      {/* Top HUD */}
-      <div className="absolute top-4 left-4 right-4 flex justify-between items-start pointer-events-auto">
+    <>
+      <AdvancedUI />
+      <WeatherControls />
+      <div className="absolute inset-0 pointer-events-none">
+        {/* Top HUD */}
+        <div className="absolute top-4 left-4 right-4 flex justify-between items-start pointer-events-auto">
         {/* Score */}
         <div className="bg-black/70 text-white p-4 rounded-lg">
           <div className="text-2xl font-bold">
@@ -180,6 +185,7 @@ export function GameUI() {
           </div>
         </div>
       )}
-    </div>
+      </div>
+    </>
   );
 }

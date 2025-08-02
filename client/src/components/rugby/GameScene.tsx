@@ -8,6 +8,9 @@ import { Ruck } from "./Ruck";
 import { MainMenu } from "./MainMenu";
 import { TournamentUI } from "./TournamentUI";
 import { Stadium } from "./Fans";
+import { Weather } from "./Weather";
+import { Referee } from "./Referee";
+import { EnhancedStadium } from "./EnhancedStadium";
 import { useRugby } from "../../lib/stores/useRugby";
 import { useAudio } from "../../lib/stores/useAudio";
 import { getPositionForNumber } from "../../lib/rugbyPositions";
@@ -24,7 +27,7 @@ function getAwayPositionForNumber(number: number): [number, number, number] {
 }
 
 export function GameScene() {
-  const { gameState, gameMode, startGame } = useRugby();
+  const { gameState, gameMode, startGame, weatherType, weatherIntensity } = useRugby();
   const { backgroundMusic, isMuted } = useAudio();
   
   console.log(`🎮 GameScene rendering - Mode: ${gameMode}, State: ${gameState}`);
@@ -68,6 +71,9 @@ export function GameScene() {
           <Ball />
           <Ruck />
           <Stadium />
+          <EnhancedStadium />
+          <Referee />
+          <Weather type={weatherType} intensity={weatherIntensity} />
           
           {/* Home Team (Player's Team) - 14 AI teammates */}
           {[1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14].map(number => (

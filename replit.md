@@ -15,6 +15,7 @@ This is a 3D rugby game built with React Three Fiber and TypeScript. The project
 - **Timer Adjustment**: Game timer now runs 20x slower (1 second takes 20 real seconds)
 - **Fan Animation**: Stadium fans now static (no movement or swaying)
 - **Realistic Player Models**: Enhanced player and AI models with detailed body parts, limbs, and rugby gear
+- **Enhanced Ball Visibility**: Rugby ball now always visible with realistic oval shape, white stripes, and glowing effect when carried
 
 # User Preferences
 

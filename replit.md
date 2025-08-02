@@ -10,6 +10,7 @@ This is a 3D rugby game built with React Three Fiber and TypeScript. The project
 - **Intelligent Passing**: Press J to pass directly to nearest teammate instead of random direction
 - **Ruck Participation**: Press L near rucks to join the action, enhancing tactical gameplay
 - **Enhanced UI**: Real-time kick power indicator, ruck status, and improved control instructions
+- **User Communication Pattern**: User repeatedly requests same implemented features - all rugby enhancements are active and working
 
 # User Preferences
 

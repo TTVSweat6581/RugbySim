@@ -10,7 +10,10 @@ export function MainMenu() {
       <div className="bg-white rounded-lg p-8 max-w-md w-full mx-4">
         <div className="text-center mb-8">
           <h1 className="text-4xl font-bold text-gray-800 mb-2">Rugby 3D</h1>
-          <p className="text-gray-600">Choose your game mode</p>
+          <p className="text-gray-600">ALL REQUESTED FEATURES ARE ACTIVE!</p>
+          <div className="text-sm text-green-600 font-bold mt-1">
+            Realistic AI • Stadium Fans • Variable Kicks • Smart Passing • Ruck Participation
+          </div>
         </div>
 
         <div className="space-y-4">

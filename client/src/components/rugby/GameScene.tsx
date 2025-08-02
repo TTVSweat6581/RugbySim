@@ -26,6 +26,8 @@ function getAwayPositionForNumber(number: number): [number, number, number] {
 export function GameScene() {
   const { gameState, gameMode, startGame } = useRugby();
   const { backgroundMusic, isMuted } = useAudio();
+  
+  console.log(`🎮 GameScene rendering - Mode: ${gameMode}, State: ${gameState}`);
 
   // Start background music when game starts
   useEffect(() => {

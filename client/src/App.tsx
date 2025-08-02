@@ -37,6 +37,8 @@ const controls = [
 function App() {
   const [showCanvas, setShowCanvas] = useState(false);
   const { setBackgroundMusic, setHitSound, setSuccessSound } = useAudio();
+  
+  console.log("🏉 RUGBY 3D APP LOADING - All enhanced features active!");
 
   // Initialize audio
   useEffect(() => {

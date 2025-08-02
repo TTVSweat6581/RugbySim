@@ -122,7 +122,7 @@ export function AIPlayer({ id, position, team, color, rugbyNumber }: AIPlayerPro
         // Opponent scores!
         const { scorePoints } = useRugby.getState();
         scorePoints("away", 5);
-        console.log(`${id} scores a try for the away team! +5 points`);
+        console.log(`🏉 ${id} SCORES A TRY FOR AWAY TEAM! +5 points`);
         setHasBall(false);
         setBallPosition(new THREE.Vector3(0, 0.5, 0)); // Reset to center
       }
@@ -134,7 +134,7 @@ export function AIPlayer({ id, position, team, color, rugbyNumber }: AIPlayerPro
         // Teammate scores!
         const { scorePoints } = useRugby.getState();
         scorePoints("home", 5);
-        console.log(`${id} scores a try for the home team! +5 points`);
+        console.log(`🏉 ${id} SCORES A TRY FOR HOME TEAM! +5 points`);
         setHasBall(false);
         setBallPosition(new THREE.Vector3(0, 0.5, 0)); // Reset to center
       }

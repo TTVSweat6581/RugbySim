@@ -88,6 +88,9 @@ export function Achievements() {
     }
   ];
 
+  // Only show achievements during gameplay
+  if (homeScore === 0 && awayScore === 0 && playerStats.tries === 0) return null;
+
   return (
     <div className="fixed top-4 right-20 bg-black/80 text-white p-4 rounded-lg backdrop-blur-sm max-w-xs">
       <div className="text-lg font-bold mb-3 text-yellow-400">🏆 ACHIEVEMENTS</div>

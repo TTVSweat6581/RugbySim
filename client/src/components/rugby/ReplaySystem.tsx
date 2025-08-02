@@ -44,7 +44,8 @@ export function ReplaySystem() {
     }
   ];
 
-  if (gameState !== "ended" && !showReplayMenu) return null;
+  // Only show replay system when there's actual gameplay to replay
+  if (gameState === "ready" && !showReplayMenu) return null;
 
   return (
     <>

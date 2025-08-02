@@ -1,18 +1,17 @@
 import { useRugby } from "../../lib/stores/useRugby";
-import { TrainingMode } from "./TrainingMode";
 import { MultiplayerLobby } from "./MultiplayerLobby";
 import { PlayerCustomization } from "./PlayerCustomization";
+import { TrainingUI } from "./TrainingUI";
 
 export function MainMenu() {
   const { gameMode, startQuickMatch, startTournament, setGameMode } = useRugby();
 
-  if (gameMode !== "menu") return (
-    <>
-      <TrainingMode />
-      <MultiplayerLobby />
-      <PlayerCustomization />
-    </>
-  );
+  // Only render other game modes outside the Canvas
+  if (gameMode === "multiplayer") return <MultiplayerLobby />;
+  if (gameMode === "customize") return <PlayerCustomization />;
+  if (gameMode === "training") return <TrainingUI />;
+  
+  if (gameMode !== "menu") return null;
 
   return (
     <div className="fixed inset-0 bg-black/80 flex items-center justify-center z-50">

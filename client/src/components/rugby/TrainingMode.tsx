@@ -1,40 +1,39 @@
-import { useRef, useState } from "react";
+import { useRef, useState, useEffect } from "react";
 import { useFrame } from "@react-three/fiber";
 import { useRugby } from "../../lib/stores/useRugby";
 import * as THREE from "three";
 
 interface TrainingTarget {
   id: string;
-  position: THREE.Vector3;
+  position: [number, number, number];
   hit: boolean;
   type: 'passing' | 'kicking';
 }
 
 export function TrainingMode() {
-  const { gameMode, gameState } = useRugby();
+  const { gameMode } = useRugby();
   const [targets, setTargets] = useState<TrainingTarget[]>([]);
-  const [score, setScore] = useState(0);
   const targetRefs = useRef<{ [key: string]: THREE.Mesh }>({});
 
   // Initialize training targets
-  useState(() => {
+  useEffect(() => {
     if (gameMode === 'training') {
       const newTargets: TrainingTarget[] = [];
       for (let i = 0; i < 5; i++) {
         newTargets.push({
           id: `target-${i}`,
-          position: new THREE.Vector3(
+          position: [
             -20 + Math.random() * 40,
             2 + Math.random() * 3,
             -30 + Math.random() * 60
-          ),
+          ],
           hit: false,
           type: Math.random() > 0.5 ? 'passing' : 'kicking'
         });
       }
       setTargets(newTargets);
     }
-  });
+  }, [gameMode]);
 
   useFrame(() => {
     if (gameMode !== 'training') return;
@@ -44,7 +43,7 @@ export function TrainingMode() {
       const ref = targetRefs.current[target.id];
       if (ref && !target.hit) {
         ref.rotation.y += 0.02;
-        ref.position.y = target.position.y + Math.sin(Date.now() * 0.003) * 0.3;
+        ref.position.y = target.position[1] + Math.sin(Date.now() * 0.003) * 0.3;
       }
     });
   });

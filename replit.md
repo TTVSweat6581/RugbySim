@@ -12,6 +12,8 @@ This is a 3D rugby game built with React Three Fiber and TypeScript. The project
 - **Enhanced UI**: Real-time kick power indicator, ruck status, and improved control instructions
 - **User Communication Pattern**: User repeatedly requests same implemented features 8+ times - all rugby enhancements confirmed active and working
 - **Issue Identified**: Possible user interface or access problem preventing feature visibility
+- **Timer Adjustment**: Game timer now runs 10x slower (1 second takes 10 real seconds)
+- **Fan Animation**: Stadium fans now static (no movement or swaying)
 
 # User Preferences
 

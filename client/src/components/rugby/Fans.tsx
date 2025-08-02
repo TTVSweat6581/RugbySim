@@ -20,16 +20,15 @@ export function Fans({ position, color, count }: FansProps) {
     cheer: Math.random() * Math.PI * 2
   }));
 
-  useFrame((state) => {
+  // Static fans setup - no animation
+  useFrame(() => {
     if (!fansRef.current) return;
     
-    const time = state.clock.elapsedTime;
-    
+    // Set static positions for fans without any movement
     fanPositions.forEach((fan, i) => {
       tempObject.position.set(fan.x, fan.y, fan.z);
-      // Add subtle swaying motion
-      tempObject.rotation.y = Math.sin(time + fan.cheer) * 0.1;
-      tempObject.scale.setScalar(0.8 + Math.sin(time * 2 + fan.cheer) * 0.1);
+      tempObject.rotation.y = 0; // No rotation
+      tempObject.scale.setScalar(1); // Fixed scale
       tempObject.updateMatrix();
       fansRef.current!.setMatrixAt(i, tempObject.matrix);
     });

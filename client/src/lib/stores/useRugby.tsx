@@ -174,7 +174,8 @@ export const useRugby = create<RugbyState>()(
     updateTimer: (delta) => {
       const { gameTimer, gameState, matchDuration } = get();
       if (gameState === "playing") {
-        const newTime = gameTimer + delta;
+        // Slow down timer by 10x (delta / 10) so 1 second takes 10 real seconds
+        const newTime = gameTimer + (delta / 10);
         set({ gameTimer: newTime });
         
         // End game after match duration

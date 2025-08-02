@@ -432,7 +432,7 @@ export const useRugby = create<RugbyState>()(
           playerInRuck: true,
           playersInRuck: [...state.playersInRuck, "player"]
         }));
-        console.log("Player joined the ruck!");
+        console.log("🤼 PLAYER JOINED THE RUCK!");
       }
     },
     

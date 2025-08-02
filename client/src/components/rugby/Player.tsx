@@ -125,6 +125,7 @@ export function Player() {
       const passDirection = new THREE.Vector3(1, 0, 0);
       passToTeammate(passDirection);
       lastPassTime.current = currentTime;
+      console.log("🏉 SMART PASS TO TEAMMATE!");
     }
 
     // Enhanced kick system with power
@@ -132,7 +133,7 @@ export function Player() {
       if (!kickHeld) {
         startKickCharging();
         setKickHeld(true);
-        console.log("Charging kick...");
+        console.log("🦵 CHARGING KICK POWER...");
       }
     } else if (kickHeld) {
       // Release kick
@@ -140,6 +141,7 @@ export function Player() {
       releaseKick(kickDirection);
       setKickHeld(false);
       playHit?.();
+      console.log("🚀 KICK RELEASED WITH POWER!");
     }
 
     // Try scoring

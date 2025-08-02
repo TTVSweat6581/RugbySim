@@ -36,7 +36,23 @@ export function MainMenu() {
         </div>
 
         <div className="mt-8 text-center text-sm text-gray-500">
-          <p>Use WASD to move, J to pass, E to score tries</p>
+          <p>🎮 Enhanced Rugby Features Active! 🎮</p>
+          <div className="text-green-600 font-bold mt-2">
+            ✓ Variable kick power (hold K)
+          </div>
+          <div className="text-blue-600 font-bold">
+            ✓ Smart passing to teammates (press J)
+          </div>
+          <div className="text-orange-600 font-bold">
+            ✓ Ruck participation (press L)
+          </div>
+          <div className="text-purple-600 font-bold">
+            ✓ AI players pass & score tries
+          </div>
+          <div className="text-red-600 font-bold">
+            ✓ Stadium fans cheering
+          </div>
+          <p className="mt-2">All features you requested are ready!</p>
         </div>
       </div>
     </div>

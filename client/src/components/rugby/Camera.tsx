@@ -11,17 +11,17 @@ export function Camera() {
   const mousePos = useRef({ x: 0, y: 0 });
   const isMouseDown = useRef(false);
 
-  // Mouse controls for looking around - stabilized
+  // Mouse controls for looking around - with left click support
   useEffect(() => {
     const handleMouseMove = (event: MouseEvent) => {
-      // Only allow mouse look in first-person mode to prevent shaking
-      if (cameraMode === 'first-person' && document.pointerLockElement) {
-        const sensitivity = 0.001;
+      // Mouse look when holding left click or in first-person with pointer lock
+      if ((isMouseDown.current || (cameraMode === 'first-person' && document.pointerLockElement))) {
+        const sensitivity = cameraMode === 'first-person' ? 0.001 : 0.003;
         const deltaX = event.movementX * sensitivity;
         const deltaY = event.movementY * sensitivity;
         
         const newRotation = new THREE.Vector2(
-          Math.max(-Math.PI/3, Math.min(Math.PI/3, cameraRotation.x - deltaY)),
+          Math.max(-Math.PI/2, Math.min(Math.PI/2, cameraRotation.x - deltaY)),
           cameraRotation.y - deltaX
         );
         
@@ -30,15 +30,21 @@ export function Camera() {
     };
 
     const handleMouseDown = (event: MouseEvent) => {
-      // Only enable pointer lock in first-person mode
-      if (event.button === 0 && cameraMode === 'first-person') {
-        gl.domElement.requestPointerLock();
+      if (event.button === 0) { // Left mouse button
+        isMouseDown.current = true;
+        if (cameraMode === 'first-person') {
+          gl.domElement.requestPointerLock();
+        }
+        event.preventDefault();
       }
     };
 
-    const handleMouseUp = () => {
-      if (document.pointerLockElement) {
-        document.exitPointerLock();
+    const handleMouseUp = (event: MouseEvent) => {
+      if (event.button === 0) {
+        isMouseDown.current = false;
+        if (document.pointerLockElement && cameraMode !== 'first-person') {
+          document.exitPointerLock();
+        }
       }
     };
 
@@ -84,8 +90,11 @@ export function Camera() {
     
     switch(cameraMode) {
       case 'follow':
-        // Stable third person follow camera
+        // Third person follow camera with mouse look
         const followOffset = new THREE.Vector3(0, 15, 25);
+        // Apply rotation for mouse look
+        followOffset.applyAxisAngle(new THREE.Vector3(0, 1, 0), cameraRotation.y);
+        followOffset.applyAxisAngle(new THREE.Vector3(1, 0, 0), cameraRotation.x * 0.5);
         targetPosition.current.copy(playerPosition).add(followOffset);
         
         targetLookAt.current.set(
@@ -96,7 +105,7 @@ export function Camera() {
         break;
         
       case 'first-person':
-        // Stable first person view with mouse look
+        // First person view with full mouse look
         targetPosition.current.set(
           playerPosition.x,
           playerPosition.y + 1.8,
@@ -111,22 +120,18 @@ export function Camera() {
         break;
         
       case 'overhead':
-        // Stable overhead tactical view
-        targetPosition.current.set(
-          playerPosition.x,
-          playerPosition.y + 30,
-          playerPosition.z + 5
-        );
+        // Overhead tactical view with mouse look
+        const overheadOffset = new THREE.Vector3(0, 30, 5);
+        overheadOffset.applyAxisAngle(new THREE.Vector3(0, 1, 0), cameraRotation.y * 0.3);
+        targetPosition.current.copy(playerPosition).add(overheadOffset);
         targetLookAt.current.copy(playerPosition);
         break;
         
       case 'sideline':
-        // Stable sideline broadcast view
-        targetPosition.current.set(
-          -60,
-          20,
-          playerPosition.z
-        );
+        // Sideline broadcast view with mouse look
+        const sidelineOffset = new THREE.Vector3(-60, 20, 0);
+        sidelineOffset.applyAxisAngle(new THREE.Vector3(0, 1, 0), cameraRotation.y * 0.2);
+        targetPosition.current.copy(playerPosition).add(sidelineOffset);
         targetLookAt.current.copy(playerPosition);
         break;
     }

@@ -30,11 +30,8 @@ export function CameraControls() {
         ))}
       </div>
       <div className="text-xs mt-2 text-gray-300">
-        {cameraMode === 'first-person' ? (
-          <>Click to enable mouse look</>
-        ) : (
-          'Stable camera modes'
-        )}
+        Hold left mouse button to look around<br/>
+        {cameraMode === 'first-person' && 'Click for pointer lock mode'}
       </div>
     </div>
   );

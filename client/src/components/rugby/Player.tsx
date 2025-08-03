@@ -75,20 +75,32 @@ export function Player() {
     if (playerInRuck) return;
     const speed = keys.sprint ? 8 : 5;
     
-    // Movement
+    // Movement based on character rotation (where player is looking)
     const moveVector = new THREE.Vector3();
     
     if (keys.forward) {
-      moveVector.z -= 1;
+      // Move forward in the direction the character is facing
+      const forwardDirection = new THREE.Vector3(0, 0, -1);
+      forwardDirection.applyAxisAngle(new THREE.Vector3(0, 1, 0), playerRotation);
+      moveVector.add(forwardDirection);
     }
     if (keys.backward) {
-      moveVector.z += 1;
+      // Move backward relative to character direction
+      const backwardDirection = new THREE.Vector3(0, 0, 1);
+      backwardDirection.applyAxisAngle(new THREE.Vector3(0, 1, 0), playerRotation);
+      moveVector.add(backwardDirection);
     }
     if (keys.leftward) {
-      moveVector.x -= 1;
+      // Strafe left relative to character direction
+      const leftDirection = new THREE.Vector3(-1, 0, 0);
+      leftDirection.applyAxisAngle(new THREE.Vector3(0, 1, 0), playerRotation);
+      moveVector.add(leftDirection);
     }
     if (keys.rightward) {
-      moveVector.x += 1;
+      // Strafe right relative to character direction
+      const rightDirection = new THREE.Vector3(1, 0, 0);
+      rightDirection.applyAxisAngle(new THREE.Vector3(0, 1, 0), playerRotation);
+      moveVector.add(rightDirection);
     }
 
     moveVector.normalize();

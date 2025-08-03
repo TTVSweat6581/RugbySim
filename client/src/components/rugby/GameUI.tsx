@@ -43,7 +43,8 @@ export function GameUI() {
             </div>
           </div>
           <div className="text-xs mt-2 text-gray-300">
-            Get to the try zone with the ball to score!
+            Get to the try zone with the ball to score!<br/>
+            Use 1-4 keys to switch camera views
           </div>
           
           {/* Score display */}

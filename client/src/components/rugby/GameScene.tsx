@@ -13,6 +13,7 @@ import { Referee } from "./Referee";
 import { EnhancedStadium } from "./EnhancedStadium";
 import { TrainingMode } from "./TrainingMode";
 import { ConversionTee } from "./ConversionTee";
+import { CameraControls } from "./CameraControls";
 import { RugbyTechniques, RugbyTechniqueUI } from "./RugbyTechniques";
 import { RugbyPhysicsSystem } from "./RugbyPhysics";
 import { RugbyKeyControls } from "./RugbyKeyControls";
@@ -94,7 +95,6 @@ export function GameScene() {
           <Ruck />
           <Stadium />
           <Referee />
-          <ConversionTee />
           <ConversionTee />
           {/* Basic game elements only for better performance */}
           <TrainingMode />

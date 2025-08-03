@@ -93,10 +93,10 @@ export function Player() {
     moveVector.normalize();
     velocity.current.lerp(moveVector.multiplyScalar(speed), delta * 10);
 
-    // Update position
+    // Update position with ground contact
     const newPosition = new THREE.Vector3(
       playerPosition.x + velocity.current.x * delta,
-      playerPosition.y,
+      1, // Keep player on ground level
       playerPosition.z + velocity.current.z * delta
     );
 

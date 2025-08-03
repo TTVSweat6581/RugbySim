@@ -4,6 +4,7 @@ import { KeyboardControls } from "@react-three/drei";
 import "@fontsource/inter";
 import { GameScene } from "./components/rugby/GameScene";
 import { GameUI } from "./components/rugby/GameUI";
+import { CameraControls } from "./components/rugby/CameraControls";
 import { MainMenu } from "./components/rugby/MainMenu";
 import { TournamentUI } from "./components/rugby/TournamentUI";
 import { TeamSelection } from "./components/rugby/TeamSelection";
@@ -102,6 +103,7 @@ function App() {
             </Suspense>
           </Canvas>
           <GameUI />
+          <CameraControls />
           <MainMenu />
           <TournamentUI />
           <FeatureStatus />

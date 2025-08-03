@@ -80,6 +80,10 @@ interface RugbyState {
   weatherType: 'sunny' | 'rainy' | 'windy';
   weatherIntensity: number;
   
+  // Camera system
+  cameraMode: 'follow' | 'first-person' | 'overhead' | 'sideline';
+  cameraRotation: THREE.Vector2;
+  
   // Injury system
   injuredPlayers: string[];
   
@@ -121,6 +125,10 @@ interface RugbyState {
   startConversion: (tryPosition: THREE.Vector3) => void;
   attemptConversion: () => boolean;
   skipConversion: () => void;
+  
+  // Camera actions
+  setCameraMode: (mode: 'follow' | 'first-person' | 'overhead' | 'sideline') => void;
+  setCameraRotation: (rotation: THREE.Vector2) => void;
   
   // Team selection actions
   setSelectedTeams: (homeTeamId: string, awayTeamId: string) => void;
@@ -194,6 +202,10 @@ export const useRugby = create<RugbyState>()(
     injuredPlayers: [],
     lastPenalty: null,
     penaltyTime: 0,
+    
+    // Camera system initialization
+    cameraMode: 'follow',
+    cameraRotation: new THREE.Vector2(0, 0),
     
     startGame: () => set({ gameState: "playing" }),
     
@@ -641,6 +653,11 @@ export const useRugby = create<RugbyState>()(
         playerStats: currentState.playerStats
       });
     },
+    
+    // Camera actions
+    setCameraMode: (mode) => set({ cameraMode: mode }),
+    
+    setCameraRotation: (rotation) => set({ cameraRotation: rotation }),
   }))
 );
 

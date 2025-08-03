@@ -16,7 +16,7 @@ export function Camera() {
     const handleMouseMove = (event: MouseEvent) => {
       // Mouse look when holding left click or in first-person with pointer lock
       if ((isMouseDown.current || (cameraMode === 'first-person' && document.pointerLockElement))) {
-        const sensitivity = cameraMode === 'first-person' ? 0.001 : 0.003;
+        const sensitivity = cameraMode === 'first-person' ? 0.003 : 0.006;
         const deltaX = event.movementX * sensitivity;
         const deltaY = event.movementY * sensitivity;
         

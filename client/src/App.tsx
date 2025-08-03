@@ -87,7 +87,7 @@ function App() {
             shadows
             camera={{
               position: [0, 15, 25],
-              fov: 60,
+              fov: 45,
               near: 0.1,
               far: 1000
             }}

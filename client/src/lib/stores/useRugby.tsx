@@ -47,6 +47,7 @@ interface RugbyState {
   
   // Player state
   playerPosition: THREE.Vector3;
+  playerRotation: number;
   playerStats: PlayerStats;
   
   // Ball state
@@ -129,6 +130,7 @@ interface RugbyState {
   // Camera actions
   setCameraMode: (mode: 'follow' | 'first-person' | 'overhead' | 'sideline') => void;
   setCameraRotation: (rotation: THREE.Vector2) => void;
+  setPlayerRotation: (rotation: number) => void;
   
   // Team selection actions
   setSelectedTeams: (homeTeamId: string, awayTeamId: string) => void;
@@ -163,6 +165,7 @@ export const useRugby = create<RugbyState>()(
     awayTeamColor: "#CC0000",
     
     playerPosition: new THREE.Vector3(-40, 1, 0),
+    playerRotation: 0,
     playerStats: {
       tries: 0,
       kicks: 0,
@@ -658,6 +661,8 @@ export const useRugby = create<RugbyState>()(
     setCameraMode: (mode) => set({ cameraMode: mode }),
     
     setCameraRotation: (rotation) => set({ cameraRotation: rotation }),
+    
+    setPlayerRotation: (rotation) => set({ playerRotation: rotation }),
   }))
 );
 

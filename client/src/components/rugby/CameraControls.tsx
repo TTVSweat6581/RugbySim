@@ -31,6 +31,7 @@ export function CameraControls() {
       </div>
       <div className="text-xs mt-2 text-gray-300">
         Hold left mouse button to look around<br/>
+        Scroll wheel to adjust FOV<br/>
         {cameraMode === 'first-person' && 'Click for pointer lock mode'}
       </div>
     </div>

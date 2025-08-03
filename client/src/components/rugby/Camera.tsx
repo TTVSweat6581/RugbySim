@@ -5,11 +5,12 @@ import * as THREE from "three";
 
 export function Camera() {
   const { camera, gl } = useThree();
-  const { playerPosition, cameraMode, cameraRotation, setCameraRotation } = useRugby();
+  const { playerPosition, cameraMode, cameraRotation, setCameraRotation, setPlayerRotation } = useRugby();
   const targetPosition = useRef(new THREE.Vector3());
   const targetLookAt = useRef(new THREE.Vector3());
   const mousePos = useRef({ x: 0, y: 0 });
   const isMouseDown = useRef(false);
+  const currentFov = useRef(45);
 
   // Mouse controls for looking around - with left click support
   useEffect(() => {
@@ -26,6 +27,22 @@ export function Camera() {
         );
         
         setCameraRotation(newRotation);
+        
+        // Rotate character to match look direction when holding left mouse
+        if (isMouseDown.current && cameraMode !== 'overhead') {
+          setPlayerRotation(cameraRotation.y);
+        }
+      }
+    };
+
+    const handleWheel = (event: WheelEvent) => {
+      event.preventDefault();
+      // Adjust FOV with scroll wheel
+      const fovDelta = event.deltaY * 0.05;
+      currentFov.current = Math.max(20, Math.min(90, currentFov.current + fovDelta));
+      if ('fov' in camera) {
+        (camera as THREE.PerspectiveCamera).fov = currentFov.current;
+        camera.updateProjectionMatrix();
       }
     };
 
@@ -75,12 +92,14 @@ export function Camera() {
     window.addEventListener('mousedown', handleMouseDown);
     window.addEventListener('mouseup', handleMouseUp);
     window.addEventListener('keydown', handleKeyDown);
+    window.addEventListener('wheel', handleWheel, { passive: false });
 
     return () => {
       window.removeEventListener('mousemove', handleMouseMove);
       window.removeEventListener('mousedown', handleMouseDown);
       window.removeEventListener('mouseup', handleMouseUp);
       window.removeEventListener('keydown', handleKeyDown);
+      window.removeEventListener('wheel', handleWheel);
     };
   }, [cameraRotation, cameraMode, setCameraRotation, gl]);
 

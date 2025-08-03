@@ -20,7 +20,8 @@ enum Controls {
 export function Player() {
   const meshRef = useRef<THREE.Group>(null);
   const { 
-    playerPosition, 
+    playerPosition,
+    playerRotation,
     setPlayerPosition, 
     ballPosition, 
     setBallPosition, 
@@ -106,6 +107,11 @@ export function Player() {
 
     setPlayerPosition(newPosition);
     meshRef.current.position.copy(newPosition);
+    
+    // Apply player rotation
+    if (meshRef.current) {
+      meshRef.current.rotation.y = playerRotation;
+    }
 
     // Ball follows player if they have it
     if (hasBall) {

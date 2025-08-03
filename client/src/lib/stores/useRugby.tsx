@@ -583,7 +583,7 @@ export const useRugby = create<RugbyState>()(
       
       if (!awaitingConversion || conversionAttempted) return false;
       
-      // Set conversion as attempted and immediately reset game
+      // Set conversion as attempted
       set({ conversionAttempted: true });
       
       // Calculate success based on kick power and some randomness
@@ -599,34 +599,38 @@ export const useRugby = create<RugbyState>()(
             ...state.playerStats,
             kicks: state.playerStats.kicks + 1,
           },
+          resetMessage: "🎯 CONVERSION SUCCESSFUL! +2 points"
         }));
-        console.log("CONVERSION SUCCESSFUL! +2 points");
+        console.log("🎯 CONVERSION SUCCESSFUL! +2 points");
       } else {
-        console.log("Conversion missed!");
+        set({ resetMessage: "❌ CONVERSION MISSED!" });
+        console.log("❌ CONVERSION MISSED!");
       }
       
-      // Immediately reset the game after conversion attempt (keep score and time)
-      const currentState = get();
-      set({
-        gameState: "playing", // Resume playing immediately
-        playerPosition: new THREE.Vector3(-40, 1, 0),
-        ballPosition: new THREE.Vector3(-38, 0.5, 0),
-        hasBall: true,
-        ballCarrier: "player",
-        canScore: false,
-        awaitingConversion: false,
-        conversionAttempted: false,
-        kickCharging: false,
-        kickPower: 0,
-        resetMessage: "",
-        // Keep scores, timer, and game state
-        gameTimer: currentState.gameTimer,
-        gameMode: currentState.gameMode,
-        homeScore: currentState.homeScore,
-        awayScore: currentState.awayScore,
-        tournament: currentState.tournament,
-        playerStats: currentState.playerStats
-      });
+      // Show result message briefly, then reset the game
+      setTimeout(() => {
+        const currentState = get();
+        set({
+          gameState: "playing", // Resume playing
+          playerPosition: new THREE.Vector3(-40, 1, 0),
+          ballPosition: new THREE.Vector3(-38, 0.5, 0),
+          hasBall: true,
+          ballCarrier: "player",
+          canScore: false,
+          awaitingConversion: false,
+          conversionAttempted: false,
+          kickCharging: false,
+          kickPower: 0,
+          resetMessage: "", // Clear the message
+          // Keep scores, timer, and game state
+          gameTimer: currentState.gameTimer,
+          gameMode: currentState.gameMode,
+          homeScore: currentState.homeScore,
+          awayScore: currentState.awayScore,
+          tournament: currentState.tournament,
+          playerStats: currentState.playerStats
+        });
+      }, 2500); // Show message for 2.5 seconds
       
       return successful;
     },

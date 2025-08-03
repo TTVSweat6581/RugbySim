@@ -125,12 +125,14 @@ export function GameUI() {
           </div>
         </div>
 
-        {/* Reset Message */}
+        {/* Conversion Result Message */}
         {resetMessage && (
-          <div className="absolute inset-0 bg-black/50 flex items-center justify-center pointer-events-none">
-            <div className="bg-green-600 text-white p-8 rounded-lg text-center">
-              <div className="text-4xl font-bold mb-2">🏉</div>
-              <div className="text-2xl font-bold">{resetMessage}</div>
+          <div className="fixed top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2 z-50">
+            <div className="bg-black bg-opacity-90 text-white text-3xl font-bold px-8 py-6 rounded-lg border-2 border-yellow-400 text-center shadow-2xl">
+              <div className="text-5xl mb-2">
+                {resetMessage.includes('SUCCESSFUL') ? '🎯' : '❌'}
+              </div>
+              <div>{resetMessage}</div>
             </div>
           </div>
         )}

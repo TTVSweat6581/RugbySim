@@ -274,46 +274,98 @@ export function Player() {
     <group ref={meshRef} position={[playerPosition.x, playerPosition.y, playerPosition.z]}>
       {/* Realistic player body */}
       <group>
-        {/* Torso */}
+        {/* More realistic torso with rugby jersey details */}
         <mesh castShadow position={[0, 1.2, 0]}>
-          <boxGeometry args={[0.8, 1.0, 0.4]} />
+          <boxGeometry args={[0.9, 1.1, 0.45]} />
           <meshLambertMaterial color={hasBall ? "#00ff00" : homeTeamColor} />
         </mesh>
         
-        {/* Head */}
+        {/* Jersey number on back */}
+        <mesh castShadow position={[0, 1.2, -0.23]}>
+          <boxGeometry args={[0.3, 0.4, 0.01]} />
+          <meshLambertMaterial color="#ffffff" />
+        </mesh>
+        
+        {/* More realistic head with rugby helmet/headgear */}
         <mesh castShadow position={[0, 2.1, 0]}>
-          <sphereGeometry args={[0.25]} />
+          <sphereGeometry args={[0.28]} />
           <meshLambertMaterial color="#ffdbac" />
         </mesh>
         
-        {/* Arms */}
-        <mesh castShadow position={[-0.6, 1.2, 0]}>
-          <cylinderGeometry args={[0.08, 0.08, 0.8]} />
+        {/* Rugby headgear/scrum cap */}
+        <mesh castShadow position={[0, 2.2, 0]}>
+          <sphereGeometry args={[0.3]} />
+          <meshLambertMaterial color={homeTeamColor} transparent opacity={0.7} />
+        </mesh>
+        
+        {/* More muscular arms */}
+        <mesh castShadow position={[-0.65, 1.3, 0]} rotation={[0, 0, 0.2]}>
+          <cylinderGeometry args={[0.12, 0.09, 0.9]} />
           <meshLambertMaterial color="#ffdbac" />
         </mesh>
-        <mesh castShadow position={[0.6, 1.2, 0]}>
-          <cylinderGeometry args={[0.08, 0.08, 0.8]} />
+        <mesh castShadow position={[0.65, 1.3, 0]} rotation={[0, 0, -0.2]}>
+          <cylinderGeometry args={[0.12, 0.09, 0.9]} />
           <meshLambertMaterial color="#ffdbac" />
         </mesh>
         
-        {/* Legs */}
-        <mesh castShadow position={[-0.2, 0.4, 0]}>
-          <cylinderGeometry args={[0.1, 0.1, 0.8]} />
-          <meshLambertMaterial color={hasBall ? "#00ff00" : homeTeamColor} />
-        </mesh>
-        <mesh castShadow position={[0.2, 0.4, 0]}>
-          <cylinderGeometry args={[0.1, 0.1, 0.8]} />
-          <meshLambertMaterial color={hasBall ? "#00ff00" : homeTeamColor} />
-        </mesh>
-        
-        {/* Rugby boots */}
-        <mesh castShadow position={[-0.2, 0.1, 0.15]}>
-          <boxGeometry args={[0.15, 0.1, 0.3]} />
+        {/* Hands/gloves */}
+        <mesh castShadow position={[-0.75, 0.7, 0]}>
+          <sphereGeometry args={[0.08]} />
           <meshLambertMaterial color="#000000" />
         </mesh>
-        <mesh castShadow position={[0.2, 0.1, 0.15]}>
-          <boxGeometry args={[0.15, 0.1, 0.3]} />
+        <mesh castShadow position={[0.75, 0.7, 0]}>
+          <sphereGeometry args={[0.08]} />
           <meshLambertMaterial color="#000000" />
+        </mesh>
+        
+        {/* More realistic muscular legs */}
+        <mesh castShadow position={[-0.25, 0.4, 0]}>
+          <cylinderGeometry args={[0.14, 0.11, 0.9]} />
+          <meshLambertMaterial color={hasBall ? "#00ff00" : homeTeamColor} />
+        </mesh>
+        <mesh castShadow position={[0.25, 0.4, 0]}>
+          <cylinderGeometry args={[0.14, 0.11, 0.9]} />
+          <meshLambertMaterial color={hasBall ? "#00ff00" : homeTeamColor} />
+        </mesh>
+        
+        {/* Rugby socks */}
+        <mesh castShadow position={[-0.25, 0.2, 0]}>
+          <cylinderGeometry args={[0.11, 0.11, 0.3]} />
+          <meshLambertMaterial color="#ffffff" />
+        </mesh>
+        <mesh castShadow position={[0.25, 0.2, 0]}>
+          <cylinderGeometry args={[0.11, 0.11, 0.3]} />
+          <meshLambertMaterial color="#ffffff" />
+        </mesh>
+        
+        {/* Professional rugby boots with studs */}
+        <mesh castShadow position={[-0.25, 0.08, 0.18]}>
+          <boxGeometry args={[0.18, 0.12, 0.35]} />
+          <meshLambertMaterial color="#000000" />
+        </mesh>
+        <mesh castShadow position={[0.25, 0.08, 0.18]}>
+          <boxGeometry args={[0.18, 0.12, 0.35]} />
+          <meshLambertMaterial color="#000000" />
+        </mesh>
+        
+        {/* Boot studs */}
+        <mesh castShadow position={[-0.25, 0.02, 0.15]}>
+          <cylinderGeometry args={[0.02, 0.02, 0.04]} />
+          <meshLambertMaterial color="#silver" />
+        </mesh>
+        <mesh castShadow position={[0.25, 0.02, 0.15]}>
+          <cylinderGeometry args={[0.02, 0.02, 0.04]} />
+          <meshLambertMaterial color="#silver" />
+        </mesh>
+        
+        {/* Shoulder pads for protection */}
+        <mesh castShadow position={[-0.5, 1.7, 0]}>
+          <boxGeometry args={[0.2, 0.3, 0.4]} />
+          <meshLambertMaterial color={homeTeamColor} />
+        </mesh>
+        <mesh castShadow position={[0.5, 1.7, 0]}>
+          <boxGeometry args={[0.2, 0.3, 0.4]} />
+          <meshLambertMaterial color={homeTeamColor} />
         </mesh>
       </group>
       

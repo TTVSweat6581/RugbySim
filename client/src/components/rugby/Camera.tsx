@@ -36,14 +36,8 @@ export function Camera() {
     };
 
     const handleWheel = (event: WheelEvent) => {
-      event.preventDefault();
-      // Adjust FOV with scroll wheel
-      const fovDelta = event.deltaY * 0.05;
-      currentFov.current = Math.max(20, Math.min(90, currentFov.current + fovDelta));
-      if ('fov' in camera) {
-        (camera as THREE.PerspectiveCamera).fov = currentFov.current;
-        camera.updateProjectionMatrix();
-      }
+      // FOV change disabled per user request
+      // event.preventDefault();
     };
 
     const handleMouseDown = (event: MouseEvent) => {

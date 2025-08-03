@@ -10,7 +10,7 @@ export function Camera() {
   const targetLookAt = useRef(new THREE.Vector3());
   const mousePos = useRef({ x: 0, y: 0 });
   const isMouseDown = useRef(false);
-  const currentFov = useRef(45);
+  const zoomDistance = useRef(25);
 
   // Mouse controls for looking around - with left click support
   useEffect(() => {
@@ -36,8 +36,10 @@ export function Camera() {
     };
 
     const handleWheel = (event: WheelEvent) => {
-      // FOV change disabled per user request
-      // event.preventDefault();
+      event.preventDefault();
+      // Adjust camera zoom distance with scroll wheel
+      const zoomDelta = event.deltaY * 0.1;
+      zoomDistance.current = Math.max(5, Math.min(50, zoomDistance.current + zoomDelta));
     };
 
     const handleMouseDown = (event: MouseEvent) => {
@@ -103,8 +105,8 @@ export function Camera() {
     
     switch(cameraMode) {
       case 'follow':
-        // Third person follow camera with mouse look
-        const followOffset = new THREE.Vector3(0, 15, 25);
+        // Third person follow camera with mouse look and zoom
+        const followOffset = new THREE.Vector3(0, 15, zoomDistance.current);
         // Apply rotation for mouse look
         followOffset.applyAxisAngle(new THREE.Vector3(0, 1, 0), cameraRotation.y);
         followOffset.applyAxisAngle(new THREE.Vector3(1, 0, 0), cameraRotation.x * 0.5);
@@ -133,16 +135,18 @@ export function Camera() {
         break;
         
       case 'overhead':
-        // Overhead tactical view with mouse look
-        const overheadOffset = new THREE.Vector3(0, 30, 5);
+        // Overhead tactical view with mouse look and zoom
+        const overheadHeight = Math.max(15, zoomDistance.current + 5);
+        const overheadOffset = new THREE.Vector3(0, overheadHeight, 5);
         overheadOffset.applyAxisAngle(new THREE.Vector3(0, 1, 0), cameraRotation.y * 0.3);
         targetPosition.current.copy(playerPosition).add(overheadOffset);
         targetLookAt.current.copy(playerPosition);
         break;
         
       case 'sideline':
-        // Sideline broadcast view with mouse look
-        const sidelineOffset = new THREE.Vector3(-60, 20, 0);
+        // Sideline broadcast view with mouse look and zoom
+        const sidelineDistance = Math.max(30, zoomDistance.current + 35);
+        const sidelineOffset = new THREE.Vector3(-sidelineDistance, 20, 0);
         sidelineOffset.applyAxisAngle(new THREE.Vector3(0, 1, 0), cameraRotation.y * 0.2);
         targetPosition.current.copy(playerPosition).add(sidelineOffset);
         targetLookAt.current.copy(playerPosition);

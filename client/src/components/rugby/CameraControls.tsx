@@ -31,9 +31,9 @@ export function CameraControls() {
       </div>
       <div className="text-xs mt-2 text-gray-300">
         {cameraMode === 'first-person' ? (
-          <>Move mouse to look around<br/>Click and drag for other views</>
+          <>Click to enable mouse look</>
         ) : (
-          'Click and drag to look around'
+          'Stable camera modes'
         )}
       </div>
     </div>

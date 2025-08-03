@@ -11,35 +11,35 @@ export function Camera() {
   const mousePos = useRef({ x: 0, y: 0 });
   const isMouseDown = useRef(false);
 
-  // Mouse controls for looking around
+  // Mouse controls for looking around - stabilized
   useEffect(() => {
     const handleMouseMove = (event: MouseEvent) => {
-      if (isMouseDown.current || cameraMode === 'first-person') {
-        const deltaX = event.movementX * 0.002;
-        const deltaY = event.movementY * 0.002;
+      // Only allow mouse look in first-person mode to prevent shaking
+      if (cameraMode === 'first-person' && document.pointerLockElement) {
+        const sensitivity = 0.001;
+        const deltaX = event.movementX * sensitivity;
+        const deltaY = event.movementY * sensitivity;
         
         const newRotation = new THREE.Vector2(
-          cameraRotation.x - deltaY,
+          Math.max(-Math.PI/3, Math.min(Math.PI/3, cameraRotation.x - deltaY)),
           cameraRotation.y - deltaX
         );
-        
-        // Clamp vertical rotation
-        newRotation.x = Math.max(-Math.PI/2, Math.min(Math.PI/2, newRotation.x));
         
         setCameraRotation(newRotation);
       }
     };
 
     const handleMouseDown = (event: MouseEvent) => {
-      if (event.button === 0) { // Left mouse button
-        isMouseDown.current = true;
+      // Only enable pointer lock in first-person mode
+      if (event.button === 0 && cameraMode === 'first-person') {
         gl.domElement.requestPointerLock();
       }
     };
 
     const handleMouseUp = () => {
-      isMouseDown.current = false;
-      document.exitPointerLock();
+      if (document.pointerLockElement) {
+        document.exitPointerLock();
+      }
     };
 
     const handleKeyDown = (event: KeyboardEvent) => {
@@ -79,13 +79,13 @@ export function Camera() {
   }, [cameraRotation, cameraMode, setCameraRotation, gl]);
 
   useFrame((state, delta) => {
-    const lerpSpeed = 2;
+    // Stable camera with reduced lerp for smoother movement
+    const lerpSpeed = Math.min(delta * 3, 0.1);
     
     switch(cameraMode) {
       case 'follow':
-        // Third person follow camera with mouse look
+        // Stable third person follow camera
         const followOffset = new THREE.Vector3(0, 15, 25);
-        followOffset.applyAxisAngle(new THREE.Vector3(0, 1, 0), cameraRotation.y);
         targetPosition.current.copy(playerPosition).add(followOffset);
         
         targetLookAt.current.set(
@@ -96,10 +96,10 @@ export function Camera() {
         break;
         
       case 'first-person':
-        // First person view
+        // Stable first person view with mouse look
         targetPosition.current.set(
           playerPosition.x,
-          playerPosition.y + 1.8, // Eye level
+          playerPosition.y + 1.8,
           playerPosition.z
         );
         
@@ -107,21 +107,21 @@ export function Camera() {
         const lookDirection = new THREE.Vector3(0, 0, -1);
         lookDirection.applyAxisAngle(new THREE.Vector3(1, 0, 0), cameraRotation.x);
         lookDirection.applyAxisAngle(new THREE.Vector3(0, 1, 0), cameraRotation.y);
-        targetLookAt.current.copy(targetPosition.current).add(lookDirection);
+        targetLookAt.current.copy(targetPosition.current).add(lookDirection.multiplyScalar(10));
         break;
         
       case 'overhead':
-        // Overhead tactical view
+        // Stable overhead tactical view
         targetPosition.current.set(
           playerPosition.x,
           playerPosition.y + 30,
-          playerPosition.z
+          playerPosition.z + 5
         );
         targetLookAt.current.copy(playerPosition);
         break;
         
       case 'sideline':
-        // Sideline broadcast view
+        // Stable sideline broadcast view
         targetPosition.current.set(
           -60,
           20,
@@ -131,15 +131,11 @@ export function Camera() {
         break;
     }
     
-    // Smooth camera movement
-    camera.position.lerp(targetPosition.current, delta * lerpSpeed);
+    // Smooth camera movement with stability checks
+    camera.position.lerp(targetPosition.current, lerpSpeed);
     
-    // Smooth look at
-    const currentLookAt = new THREE.Vector3();
-    camera.getWorldDirection(currentLookAt);
-    currentLookAt.multiplyScalar(-1).add(camera.position);
-    currentLookAt.lerp(targetLookAt.current, delta * lerpSpeed);
-    camera.lookAt(currentLookAt);
+    // Direct lookAt for stability (no lerping on look direction)
+    camera.lookAt(targetLookAt.current);
   });
 
   return null;

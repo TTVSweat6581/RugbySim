@@ -44,8 +44,9 @@ export function GameUI() {
           </div>
           <div className="text-xs mt-2 text-gray-300">
             Get to the try zone with the ball to score!<br/>
-            W/S: Move forward/backward in look direction<br/>
+            W/S: Walk/run forward/backward in look direction<br/>
             A/D: Strafe left/right relative to look direction<br/>
+            Shift: Sprint (run faster with more dynamic movement)<br/>
             Use 1-4 keys to switch camera views<br/>
             Hold left mouse to look around, scroll to zoom
           </div>

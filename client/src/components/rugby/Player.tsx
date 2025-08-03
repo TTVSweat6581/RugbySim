@@ -54,11 +54,13 @@ export function Player() {
   const lastKickTime = useRef(0);
   const lastScoreTime = useRef(0);
   
-  // Human-like running animation
-  const runningBob = useRef(0);
-  const runningLean = useRef(new THREE.Vector3());
+  // Human-like movement animation
+  const movementBob = useRef(0);
+  const movementLean = useRef(new THREE.Vector3());
   const isMoving = useRef(false);
-  const runningSpeed = useRef(0);
+  const currentSpeed = useRef(0);
+  const isWalking = useRef(false);
+  const isRunning = useRef(false);
 
   useFrame((state, delta) => {
     if (!meshRef.current) return;
@@ -113,31 +115,60 @@ export function Player() {
     if (moveVector.length() > 0) {
       moveVector.normalize();
       isMoving.current = true;
-      runningSpeed.current = Math.min(runningSpeed.current + delta * 8, speed);
+      currentSpeed.current = Math.min(currentSpeed.current + delta * 8, speed);
       
-      // Add human-like running bob and sway
-      runningBob.current += delta * runningSpeed.current * 0.8;
-      const bobAmount = Math.sin(runningBob.current) * 0.1 * (runningSpeed.current / speed);
+      // Determine if walking or running
+      isWalking.current = !keys.sprint && currentSpeed.current < 6;
+      isRunning.current = keys.sprint || currentSpeed.current >= 6;
       
-      // Lean slightly forward when running
-      const leanIntensity = keys.sprint ? 0.15 : 0.08;
-      runningLean.current.lerp(
-        moveVector.clone().multiplyScalar(leanIntensity), 
-        delta * 6
-      );
+      // Different animations for walking vs running
+      if (isWalking.current) {
+        // Walking animation - slower, more controlled
+        movementBob.current += delta * currentSpeed.current * 0.5;
+        const walkBobAmount = Math.sin(movementBob.current) * 0.05 * (currentSpeed.current / speed);
+        
+        // Subtle lean when walking
+        movementLean.current.lerp(
+          moveVector.clone().multiplyScalar(0.03), 
+          delta * 4
+        );
+      } else {
+        // Running animation - faster, more dynamic
+        movementBob.current += delta * currentSpeed.current * 0.8;
+        const runBobAmount = Math.sin(movementBob.current) * 0.1 * (currentSpeed.current / speed);
+        
+        // More pronounced lean when running
+        const leanIntensity = keys.sprint ? 0.15 : 0.08;
+        movementLean.current.lerp(
+          moveVector.clone().multiplyScalar(leanIntensity), 
+          delta * 6
+        );
+      }
     } else {
       isMoving.current = false;
-      runningSpeed.current = Math.max(runningSpeed.current - delta * 12, 0);
-      runningLean.current.lerp(new THREE.Vector3(0, 0, 0), delta * 8);
+      isWalking.current = false;
+      isRunning.current = false;
+      currentSpeed.current = Math.max(currentSpeed.current - delta * 12, 0);
+      movementLean.current.lerp(new THREE.Vector3(0, 0, 0), delta * 8);
     }
     
-    velocity.current.lerp(moveVector.multiplyScalar(runningSpeed.current), delta * 10);
+    velocity.current.lerp(moveVector.multiplyScalar(currentSpeed.current), delta * 10);
 
-    // Update position with ground contact and human-like running bob
-    const bobHeight = isMoving.current ? Math.sin(runningBob.current) * 0.08 * (runningSpeed.current / speed) : 0;
+    // Update position with ground contact and human-like movement bob
+    let bobHeight = 0;
+    if (isMoving.current) {
+      if (isWalking.current) {
+        // Subtle walking bob
+        bobHeight = Math.sin(movementBob.current) * 0.03 * (currentSpeed.current / speed);
+      } else {
+        // More pronounced running bob
+        bobHeight = Math.sin(movementBob.current) * 0.08 * (currentSpeed.current / speed);
+      }
+    }
+    
     const newPosition = new THREE.Vector3(
       playerPosition.x + velocity.current.x * delta,
-      1 + Math.max(0, bobHeight), // Human-like vertical movement while running
+      1 + Math.max(0, bobHeight), // Human-like vertical movement
       playerPosition.z + velocity.current.z * delta
     );
 
@@ -148,18 +179,25 @@ export function Player() {
     setPlayerPosition(newPosition);
     meshRef.current.position.copy(newPosition);
     
-    // Apply player rotation and human-like running lean
+    // Apply player rotation and human-like movement lean
     if (meshRef.current) {
       meshRef.current.rotation.y = playerRotation;
       
-      // Add subtle running lean and sway for realistic human movement
-      meshRef.current.rotation.x = runningLean.current.z * 0.3;
-      meshRef.current.rotation.z = -runningLean.current.x * 0.2;
+      // Add movement lean and sway for realistic human movement
+      meshRef.current.rotation.x = movementLean.current.z * (isWalking.current ? 0.2 : 0.3);
+      meshRef.current.rotation.z = -movementLean.current.x * (isWalking.current ? 0.1 : 0.2);
       
-      // Slight side-to-side sway when running
+      // Different sway patterns for walking vs running
       if (isMoving.current) {
-        const swayAmount = Math.sin(runningBob.current * 0.7) * 0.05 * (runningSpeed.current / speed);
-        meshRef.current.position.x += swayAmount;
+        if (isWalking.current) {
+          // Gentle walking sway
+          const walkSway = Math.sin(movementBob.current * 0.5) * 0.02 * (currentSpeed.current / speed);
+          meshRef.current.position.x += walkSway;
+        } else {
+          // More dynamic running sway
+          const runSway = Math.sin(movementBob.current * 0.7) * 0.05 * (currentSpeed.current / speed);
+          meshRef.current.position.x += runSway;
+        }
       }
     }
 

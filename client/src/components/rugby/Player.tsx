@@ -53,6 +53,12 @@ export function Player() {
   const lastPassTime = useRef(0);
   const lastKickTime = useRef(0);
   const lastScoreTime = useRef(0);
+  
+  // Human-like running animation
+  const runningBob = useRef(0);
+  const runningLean = useRef(new THREE.Vector3());
+  const isMoving = useRef(false);
+  const runningSpeed = useRef(0);
 
   useFrame((state, delta) => {
     if (!meshRef.current) return;
@@ -103,13 +109,35 @@ export function Player() {
       moveVector.add(rightDirection);
     }
 
-    moveVector.normalize();
-    velocity.current.lerp(moveVector.multiplyScalar(speed), delta * 10);
+    // Human-like movement with momentum and acceleration
+    if (moveVector.length() > 0) {
+      moveVector.normalize();
+      isMoving.current = true;
+      runningSpeed.current = Math.min(runningSpeed.current + delta * 8, speed);
+      
+      // Add human-like running bob and sway
+      runningBob.current += delta * runningSpeed.current * 0.8;
+      const bobAmount = Math.sin(runningBob.current) * 0.1 * (runningSpeed.current / speed);
+      
+      // Lean slightly forward when running
+      const leanIntensity = keys.sprint ? 0.15 : 0.08;
+      runningLean.current.lerp(
+        moveVector.clone().multiplyScalar(leanIntensity), 
+        delta * 6
+      );
+    } else {
+      isMoving.current = false;
+      runningSpeed.current = Math.max(runningSpeed.current - delta * 12, 0);
+      runningLean.current.lerp(new THREE.Vector3(0, 0, 0), delta * 8);
+    }
+    
+    velocity.current.lerp(moveVector.multiplyScalar(runningSpeed.current), delta * 10);
 
-    // Update position with ground contact
+    // Update position with ground contact and human-like running bob
+    const bobHeight = isMoving.current ? Math.sin(runningBob.current) * 0.08 * (runningSpeed.current / speed) : 0;
     const newPosition = new THREE.Vector3(
       playerPosition.x + velocity.current.x * delta,
-      1, // Keep player on ground level
+      1 + Math.max(0, bobHeight), // Human-like vertical movement while running
       playerPosition.z + velocity.current.z * delta
     );
 
@@ -120,9 +148,19 @@ export function Player() {
     setPlayerPosition(newPosition);
     meshRef.current.position.copy(newPosition);
     
-    // Apply player rotation
+    // Apply player rotation and human-like running lean
     if (meshRef.current) {
       meshRef.current.rotation.y = playerRotation;
+      
+      // Add subtle running lean and sway for realistic human movement
+      meshRef.current.rotation.x = runningLean.current.z * 0.3;
+      meshRef.current.rotation.z = -runningLean.current.x * 0.2;
+      
+      // Slight side-to-side sway when running
+      if (isMoving.current) {
+        const swayAmount = Math.sin(runningBob.current * 0.7) * 0.05 * (runningSpeed.current / speed);
+        meshRef.current.position.x += swayAmount;
+      }
     }
 
     // Ball follows player if they have it

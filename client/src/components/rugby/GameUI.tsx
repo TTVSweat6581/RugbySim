@@ -38,17 +38,33 @@ export function GameUI() {
             <div className="text-green-400">J: Pass to teammate</div>
             <div className="text-orange-400">K: Hold to charge kick power{awaitingConversion ? " (CONVERSION)" : ""}</div>
             <div>L: Tackle / Join ruck</div>
-            <div className={canScore && hasBall ? "text-yellow-400 font-bold" : ""}>
-              E: Score Try {canScore && hasBall ? "(READY!)" : ""}
-            </div>
+            {awaitingConversion ? (
+              <div className="text-yellow-400 font-bold">
+                K: Conversion Kick (READY!)
+              </div>
+            ) : (
+              <div className={canScore && hasBall ? "text-yellow-400 font-bold" : ""}>
+                E: Score Try {canScore && hasBall ? "(READY!)" : ""}
+              </div>
+            )}
           </div>
           <div className="text-xs mt-2 text-gray-300">
-            Get to the try zone with the ball to score!<br/>
-            W/S: Walk/run forward/backward in look direction<br/>
-            A/D: Strafe left/right relative to look direction<br/>
-            Shift: Sprint (run faster with more dynamic movement)<br/>
-            Use 1-4 keys to switch camera views<br/>
-            Hold left mouse to look around, scroll to zoom
+            {awaitingConversion ? (
+              <>
+                You're positioned for conversion kick!<br/>
+                Hold K to charge power, release to kick for 2 points<br/>
+                Game will reset after kick attempt
+              </>
+            ) : (
+              <>
+                Get to the try zone with the ball to score!<br/>
+                W/S: Walk/run forward/backward in look direction<br/>
+                A/D: Strafe left/right relative to look direction<br/>
+                Shift: Sprint (run faster with more dynamic movement)<br/>
+                Use 1-4 keys to switch camera views<br/>
+                Hold left mouse to look around, scroll to zoom
+              </>
+            )}
           </div>
           
           {/* Score display */}

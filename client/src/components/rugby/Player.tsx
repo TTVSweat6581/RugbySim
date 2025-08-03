@@ -233,9 +233,9 @@ export function Player() {
       setKickHeld(false);
       
       if (awaitingConversion) {
-        // Attempt conversion kick
+        // Attempt conversion kick - this will reset the game immediately
         const successful = attemptConversion();
-        console.log(successful ? "🎯 CONVERSION SUCCESSFUL!" : "❌ CONVERSION MISSED!");
+        console.log(successful ? "🎯 CONVERSION SUCCESSFUL! +2 points" : "❌ CONVERSION MISSED!");
       } else {
         // Regular kick
         const kickDirection = new THREE.Vector3(1, 0.3, 0).normalize();

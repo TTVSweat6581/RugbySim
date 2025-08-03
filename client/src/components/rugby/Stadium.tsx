@@ -115,81 +115,109 @@ export function Stadium() {
     <group ref={stadiumRef}>
       {/* Stadium Structure */}
       
-      {/* North Stand */}
+      {/* North Stand - Enhanced visibility */}
       <group position={[0, standHeight/2, fieldWidth/2 + standDepth/2 + 5]}>
-        <mesh>
+        <mesh castShadow receiveShadow>
           <boxGeometry args={[fieldLength + 20, standHeight, standDepth]} />
-          <meshLambertMaterial color="#cccccc" />
+          <meshLambertMaterial color="#e0e0e0" />
         </mesh>
         {/* Stand roof */}
-        <mesh position={[0, standHeight/2 + 2, -standDepth/4]}>
-          <boxGeometry args={[fieldLength + 25, 2, standDepth + 5]} />
-          <meshLambertMaterial color="#444444" />
+        <mesh position={[0, standHeight/2 + 2, -standDepth/4]} castShadow>
+          <boxGeometry args={[fieldLength + 25, 3, standDepth + 5]} />
+          <meshLambertMaterial color="#2c3e50" />
+        </mesh>
+        {/* Stand entrance */}
+        <mesh position={[0, 2, standDepth/2]}>
+          <boxGeometry args={[fieldLength + 15, 4, 1]} />
+          <meshLambertMaterial color="#34495e" />
         </mesh>
       </group>
 
-      {/* South Stand */}
+      {/* South Stand - Enhanced visibility */}
       <group position={[0, standHeight/2, -fieldWidth/2 - standDepth/2 - 5]}>
-        <mesh>
+        <mesh castShadow receiveShadow>
           <boxGeometry args={[fieldLength + 20, standHeight, standDepth]} />
-          <meshLambertMaterial color="#cccccc" />
+          <meshLambertMaterial color="#e0e0e0" />
         </mesh>
         {/* Stand roof */}
-        <mesh position={[0, standHeight/2 + 2, standDepth/4]}>
-          <boxGeometry args={[fieldLength + 25, 2, standDepth + 5]} />
-          <meshLambertMaterial color="#444444" />
+        <mesh position={[0, standHeight/2 + 2, standDepth/4]} castShadow>
+          <boxGeometry args={[fieldLength + 25, 3, standDepth + 5]} />
+          <meshLambertMaterial color="#2c3e50" />
+        </mesh>
+        {/* Stand entrance */}
+        <mesh position={[0, 2, -standDepth/2]}>
+          <boxGeometry args={[fieldLength + 15, 4, 1]} />
+          <meshLambertMaterial color="#34495e" />
         </mesh>
       </group>
 
-      {/* East Stand */}
+      {/* East Stand - Enhanced visibility */}
       <group position={[fieldLength/2 + standDepth/2 + 5, standHeight/2, 0]}>
-        <mesh>
+        <mesh castShadow receiveShadow>
           <boxGeometry args={[standDepth, standHeight, fieldWidth + 20]} />
-          <meshLambertMaterial color="#cccccc" />
+          <meshLambertMaterial color="#e0e0e0" />
         </mesh>
         {/* Stand roof */}
-        <mesh position={[-standDepth/4, standHeight/2 + 2, 0]}>
-          <boxGeometry args={[standDepth + 5, 2, fieldWidth + 25]} />
-          <meshLambertMaterial color="#444444" />
+        <mesh position={[-standDepth/4, standHeight/2 + 2, 0]} castShadow>
+          <boxGeometry args={[standDepth + 5, 3, fieldWidth + 25]} />
+          <meshLambertMaterial color="#2c3e50" />
         </mesh>
       </group>
 
-      {/* West Stand */}
+      {/* West Stand - Enhanced visibility */}
       <group position={[-fieldLength/2 - standDepth/2 - 5, standHeight/2, 0]}>
-        <mesh>
+        <mesh castShadow receiveShadow>
           <boxGeometry args={[standDepth, standHeight, fieldWidth + 20]} />
-          <meshLambertMaterial color="#cccccc" />
+          <meshLambertMaterial color="#e0e0e0" />
         </mesh>
         {/* Stand roof */}
-        <mesh position={[standDepth/4, standHeight/2 + 2, 0]}>
-          <boxGeometry args={[standDepth + 5, 2, fieldWidth + 25]} />
-          <meshLambertMaterial color="#444444" />
+        <mesh position={[standDepth/4, standHeight/2 + 2, 0]} castShadow>
+          <boxGeometry args={[standDepth + 5, 3, fieldWidth + 25]} />
+          <meshLambertMaterial color="#2c3e50" />
         </mesh>
       </group>
 
-      {/* Stadium Exterior Walls */}
+      {/* Stadium Exterior Walls - More prominent */}
       {/* North exterior */}
-      <mesh position={[0, 8, fieldWidth/2 + standDepth + 15]}>
-        <boxGeometry args={[fieldLength + 40, 16, 5]} />
-        <meshLambertMaterial color="#999999" />
+      <mesh position={[0, 10, fieldWidth/2 + standDepth + 15]} castShadow>
+        <boxGeometry args={[fieldLength + 40, 20, 6]} />
+        <meshLambertMaterial color="#7f8c8d" />
       </mesh>
       
       {/* South exterior */}
-      <mesh position={[0, 8, -fieldWidth/2 - standDepth - 15]}>
-        <boxGeometry args={[fieldLength + 40, 16, 5]} />
-        <meshLambertMaterial color="#999999" />
+      <mesh position={[0, 10, -fieldWidth/2 - standDepth - 15]} castShadow>
+        <boxGeometry args={[fieldLength + 40, 20, 6]} />
+        <meshLambertMaterial color="#7f8c8d" />
       </mesh>
       
       {/* East exterior */}
-      <mesh position={[fieldLength/2 + standDepth + 15, 8, 0]}>
-        <boxGeometry args={[5, 16, fieldWidth + 40]} />
-        <meshLambertMaterial color="#999999" />
+      <mesh position={[fieldLength/2 + standDepth + 15, 10, 0]} castShadow>
+        <boxGeometry args={[6, 20, fieldWidth + 40]} />
+        <meshLambertMaterial color="#7f8c8d" />
       </mesh>
       
       {/* West exterior */}
-      <mesh position={[-fieldLength/2 - standDepth - 15, 8, 0]}>
-        <boxGeometry args={[5, 16, fieldWidth + 40]} />
-        <meshLambertMaterial color="#999999" />
+      <mesh position={[-fieldLength/2 - standDepth - 15, 10, 0]} castShadow>
+        <boxGeometry args={[6, 20, fieldWidth + 40]} />
+        <meshLambertMaterial color="#7f8c8d" />
+      </mesh>
+      
+      {/* Stadium Floodlights */}
+      <mesh position={[fieldLength/4, 35, fieldWidth/2 + 10]}>
+        <cylinderGeometry args={[2, 2, 6]} />
+        <meshLambertMaterial color="#ffffff" emissive="#ffff88" emissiveIntensity={0.3} />
+      </mesh>
+      <mesh position={[-fieldLength/4, 35, fieldWidth/2 + 10]}>
+        <cylinderGeometry args={[2, 2, 6]} />
+        <meshLambertMaterial color="#ffffff" emissive="#ffff88" emissiveIntensity={0.3} />
+      </mesh>
+      <mesh position={[fieldLength/4, 35, -fieldWidth/2 - 10]}>
+        <cylinderGeometry args={[2, 2, 6]} />
+        <meshLambertMaterial color="#ffffff" emissive="#ffff88" emissiveIntensity={0.3} />
+      </mesh>
+      <mesh position={[-fieldLength/4, 35, -fieldWidth/2 - 10]}>
+        <cylinderGeometry args={[2, 2, 6]} />
+        <meshLambertMaterial color="#ffffff" emissive="#ffff88" emissiveIntensity={0.3} />
       </mesh>
 
       {/* Fans in Stands */}

@@ -19,7 +19,9 @@ export function GameUI() {
     homeTeamName,
     awayTeamName,
     homeScore,
-    awayScore
+    awayScore,
+    awaitingConversion,
+    skipConversion
   } = useRugby();
 
   const { toggleMute, isMuted } = useAudio();
@@ -34,7 +36,7 @@ export function GameUI() {
             <div>WASD / Arrows: Move</div>
             <div>Space: Sprint</div>
             <div className="text-green-400">J: Pass to teammate</div>
-            <div className="text-orange-400">K: Hold to charge kick power</div>
+            <div className="text-orange-400">K: Hold to charge kick power{awaitingConversion ? " (CONVERSION)" : ""}</div>
             <div>L: Tackle / Join ruck</div>
             <div className={canScore && hasBall ? "text-yellow-400 font-bold" : ""}>
               E: Score Try {canScore && hasBall ? "(READY!)" : ""}
@@ -52,9 +54,21 @@ export function GameUI() {
           </div>
           
           {/* Real-time status indicators */}
+          {awaitingConversion && (
+            <div className="text-sm mt-2 text-yellow-400 font-bold bg-black/50 p-2 rounded">
+              🎯 CONVERSION KICK READY!<br/>
+              Hold K to charge, release to kick
+              <button 
+                onClick={skipConversion} 
+                className="block mt-1 text-xs text-gray-400 hover:text-white"
+              >
+                (Press here to skip)
+              </button>
+            </div>
+          )}
           {kickCharging && (
             <div className="text-sm mt-2 text-orange-400 font-bold">
-              KICK POWER: {Math.round(kickPower)}%
+              {awaitingConversion ? "CONVERSION" : "KICK"} POWER: {Math.round(kickPower)}%
             </div>
           )}
           {playerInRuck && (

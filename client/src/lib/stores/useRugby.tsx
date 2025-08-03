@@ -60,6 +60,11 @@ interface RugbyState {
   canScore: boolean;
   lastTryTime: number;
   
+  // Conversion kick state
+  awaitingConversion: boolean;
+  conversionTeePosition: THREE.Vector3;
+  conversionAttempted: boolean;
+  
   // Ruck state
   ruckActive: boolean;
   ruckPosition: THREE.Vector3;
@@ -111,6 +116,11 @@ interface RugbyState {
   releaseKick: (direction: THREE.Vector3) => void;
   updateBallPhysics: (delta: number) => void;
   passToTeammate: (direction: THREE.Vector3) => void;
+  
+  // Conversion kick actions
+  startConversion: (tryPosition: THREE.Vector3) => void;
+  attemptConversion: () => boolean;
+  skipConversion: () => void;
   
   // Team selection actions
   setSelectedTeams: (homeTeamId: string, awayTeamId: string) => void;
@@ -165,6 +175,11 @@ export const useRugby = create<RugbyState>()(
     ballCarrier: "player",
     canScore: false,
     lastTryTime: 0,
+    
+    // Conversion kick initialization
+    awaitingConversion: false,
+    conversionTeePosition: new THREE.Vector3(0, 0.5, 0),
+    conversionAttempted: false,
     ruckActive: false,
     ruckPosition: new THREE.Vector3(0, 0, 0),
     ruckTimer: 0,
@@ -270,6 +285,8 @@ export const useRugby = create<RugbyState>()(
       
       // Check if player can score (in try zone, has ball, and cooldown passed)
       if (canScore && hasBall && playerPosition.x > 45 && currentTime - lastTryTime > 3000) {
+        const tryPosition = playerPosition.clone();
+        
         set((state) => ({
           homeScore: state.homeScore + 5,
           canScore: false,
@@ -279,37 +296,10 @@ export const useRugby = create<RugbyState>()(
             tries: state.playerStats.tries + 1,
           },
         }));
-        console.log("TRY SCORED! +5 points - Game resetting...");
+        console.log("TRY SCORED! +5 points - Conversion kick available!");
         
-        // Show reset message
-        set({ resetMessage: "TRY SCORED! Resetting in 3..." });
-        
-        // Countdown and reset
-        setTimeout(() => set({ resetMessage: "2..." }), 500);
-        setTimeout(() => set({ resetMessage: "1..." }), 1000);
-        setTimeout(() => {
-          const currentState = get();
-          set({
-            gameState: "ready",
-            gameTimer: 0,
-            playerPosition: new THREE.Vector3(-40, 1, 0),
-            ballPosition: new THREE.Vector3(-38, 0.5, 0),
-            hasBall: true,
-            ballCarrier: "player",
-            canScore: false,
-            ruckActive: false,
-            ruckPosition: new THREE.Vector3(0, 0, 0),
-            ruckTimer: 0,
-            resetMessage: "",
-            // Keep the current scores and game mode
-            gameMode: currentState.gameMode,
-            matchDuration: currentState.matchDuration,
-            homeScore: currentState.homeScore,
-            awayScore: currentState.awayScore,
-            tournament: currentState.tournament,
-            playerStats: currentState.playerStats
-          });
-        }, 1500); // 1.5 second delay to show the score
+        // Start conversion kick phase
+        get().startConversion(tryPosition);
         
         return true;
       }
@@ -551,6 +541,104 @@ export const useRugby = create<RugbyState>()(
       set({ 
         homeTeamColor: homeColor, 
         awayTeamColor: awayColor 
+      });
+    },
+    
+    // Conversion kick functions
+    startConversion: (tryPosition: THREE.Vector3) => {
+      // Position the tee at the center of the field, level with where the try was scored
+      const teePosition = new THREE.Vector3(0, 0.5, tryPosition.z);
+      
+      set({
+        awaitingConversion: true,
+        conversionTeePosition: teePosition,
+        conversionAttempted: false,
+        ballPosition: teePosition,
+        playerPosition: new THREE.Vector3(-5, 1, tryPosition.z), // Position player behind tee
+        hasBall: false,
+        ballCarrier: null,
+        resetMessage: "CONVERSION KICK! Press K to kick for 2 points!"
+      });
+      
+      console.log("Conversion kick ready! Press K to attempt.");
+    },
+    
+    attemptConversion: () => {
+      const { awaitingConversion, conversionAttempted, kickPower } = get();
+      
+      if (!awaitingConversion || conversionAttempted) return false;
+      
+      // Set conversion as attempted
+      set({ conversionAttempted: true });
+      
+      // Calculate success based on kick power and some randomness
+      const powerFactor = kickPower / 100; // 0 to 1
+      const accuracy = 0.3 + (powerFactor * 0.5); // 30% base + up to 50% from power
+      const randomFactor = Math.random();
+      const successful = randomFactor < accuracy;
+      
+      if (successful) {
+        set((state) => ({
+          homeScore: state.homeScore + 2,
+          playerStats: {
+            ...state.playerStats,
+            kicks: state.playerStats.kicks + 1,
+          },
+        }));
+        console.log("CONVERSION SUCCESSFUL! +2 points");
+        set({ resetMessage: "CONVERSION GOOD! +2 points" });
+      } else {
+        console.log("Conversion missed!");
+        set({ resetMessage: "Conversion missed!" });
+      }
+      
+      // Reset the game after conversion attempt
+      setTimeout(() => {
+        const currentState = get();
+        set({
+          gameState: "ready",
+          gameTimer: currentState.gameTimer, // Keep timer running
+          playerPosition: new THREE.Vector3(-40, 1, 0),
+          ballPosition: new THREE.Vector3(-38, 0.5, 0),
+          hasBall: true,
+          ballCarrier: "player",
+          canScore: false,
+          awaitingConversion: false,
+          conversionAttempted: false,
+          kickCharging: false,
+          kickPower: 0,
+          resetMessage: "",
+          // Keep scores and game state
+          gameMode: currentState.gameMode,
+          homeScore: currentState.homeScore,
+          awayScore: currentState.awayScore,
+          tournament: currentState.tournament,
+          playerStats: currentState.playerStats
+        });
+      }, 2000);
+      
+      return successful;
+    },
+    
+    skipConversion: () => {
+      console.log("Conversion skipped");
+      const currentState = get();
+      set({
+        gameState: "ready", 
+        gameTimer: currentState.gameTimer,
+        playerPosition: new THREE.Vector3(-40, 1, 0),
+        ballPosition: new THREE.Vector3(-38, 0.5, 0),
+        hasBall: true,
+        ballCarrier: "player",
+        canScore: false,
+        awaitingConversion: false,
+        conversionAttempted: false,
+        resetMessage: "",
+        gameMode: currentState.gameMode,
+        homeScore: currentState.homeScore,
+        awayScore: currentState.awayScore,
+        tournament: currentState.tournament,
+        playerStats: currentState.playerStats
       });
     },
   }))

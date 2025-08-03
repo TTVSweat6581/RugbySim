@@ -39,7 +39,10 @@ export function Player() {
     startKickCharging,
     releaseKick,
     passToTeammate,
-    homeTeamColor
+    homeTeamColor,
+    awaitingConversion,
+    attemptConversion,
+    skipConversion
   } = useRugby();
   const { playHit, playSuccess } = useAudio();
   const [, getKeys] = useKeyboardControls<Controls>();
@@ -125,20 +128,28 @@ export function Player() {
       console.log("🏉 SMART PASS TO TEAMMATE!");
     }
 
-    // Enhanced kick system with power
-    if (keys.kick && hasBall) {
+    // Enhanced kick system with power and conversion kicks
+    if (keys.kick && (hasBall || awaitingConversion)) {
       if (!kickHeld) {
         startKickCharging();
         setKickHeld(true);
-        console.log("🦵 CHARGING KICK POWER...");
+        console.log(awaitingConversion ? "🎯 CHARGING CONVERSION KICK..." : "🦵 CHARGING KICK POWER...");
       }
     } else if (kickHeld) {
-      // Release kick
-      const kickDirection = new THREE.Vector3(1, 0.3, 0).normalize();
-      releaseKick(kickDirection);
       setKickHeld(false);
+      
+      if (awaitingConversion) {
+        // Attempt conversion kick
+        const successful = attemptConversion();
+        console.log(successful ? "🎯 CONVERSION SUCCESSFUL!" : "❌ CONVERSION MISSED!");
+      } else {
+        // Regular kick
+        const kickDirection = new THREE.Vector3(1, 0.3, 0).normalize();
+        releaseKick(kickDirection);
+        console.log("🚀 KICK RELEASED WITH POWER!");
+      }
+      
       playHit?.();
-      console.log("🚀 KICK RELEASED WITH POWER!");
     }
 
     // Try scoring

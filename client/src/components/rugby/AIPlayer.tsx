@@ -14,23 +14,23 @@ interface AIPlayerProps {
 
 export function AIPlayer({ id, position, team, color, rugbyNumber }: AIPlayerProps) {
   const meshRef = useRef<THREE.Group>(null);
-  const { 
-    playerPosition, 
-    ballPosition, 
-    hasBall, 
-    setBallPosition, 
-    setHasBall, 
-    setRuckActive, 
-    ruckActive, 
-    ruckPosition, 
+  const {
+    playerPosition,
+    ballPosition,
+    hasBall,
+    setBallPosition,
+    setHasBall,
+    setRuckActive,
+    ruckActive,
+    ruckPosition,
     ballCarrier,
     homeTeamColor,
     awayTeamColor
   } = useRugby();
-  
+
   // Use team colors from selection
   const actualColor = team === "player" ? homeTeamColor : awayTeamColor;
-  
+
   // Get rugby-specific skills if position number is provided
   const rugbySkills = useMemo(() => {
     if (rugbyNumber) {
@@ -38,7 +38,7 @@ export function AIPlayer({ id, position, team, color, rugbyNumber }: AIPlayerPro
     }
     return { speed: 5, strength: 5, passing: 5, kicking: 5, lineout: 5, scrum: 5 };
   }, [rugbyNumber]);
-  
+
   // Pre-calculate behavior based on rugby position
   const behaviorParams = useMemo(() => ({
     speed: (rugbySkills.speed / 10) * 3 + 1, // Scale to reasonable game speed
@@ -58,7 +58,7 @@ export function AIPlayer({ id, position, team, color, rugbyNumber }: AIPlayerPro
     if (!meshRef.current) return;
 
     const currentTime = state.clock.elapsedTime;
-    
+
     // Make decisions periodically based on rugby position and tactics
     if (currentTime - lastDecisionTime.current > behaviorParams.reactionTime) {
       if (team === "opponent") {
@@ -73,7 +73,7 @@ export function AIPlayer({ id, position, team, color, rugbyNumber }: AIPlayerPro
             targetPosition.current.set(
               ballCarrierPos.x + 8,
               0,
-              rugbyNumber === 11 || rugbyNumber === 14 ? 
+              rugbyNumber === 11 || rugbyNumber === 14 ?
                 (rugbyNumber === 11 ? -15 : 15) : // Wings stay wide
                 ballCarrierPos.z // Centers follow play
             );
@@ -109,8 +109,8 @@ export function AIPlayer({ id, position, team, color, rugbyNumber }: AIPlayerPro
             targetPosition.current.set(
               playerPosition.x + 2,
               0,
-              playerPosition.z + (rugbyNumber === 11 ? -supportDistance : 
-                                  rugbyNumber === 14 ? supportDistance : 
+              playerPosition.z + (rugbyNumber === 11 ? -supportDistance :
+                                  rugbyNumber === 14 ? supportDistance :
                                   (Math.random() - 0.5) * 8)
             );
           }
@@ -129,10 +129,10 @@ export function AIPlayer({ id, position, team, color, rugbyNumber }: AIPlayerPro
           }
         }
       }
-      
+
       lastDecisionTime.current = currentTime;
     }
-    
+
     // AI tries to score when in opponent's try zone
     if (ballCarrier === id && team === "opponent") {
       if (aiPosition.current.x < -45 && Math.random() < 0.01) {
@@ -144,8 +144,8 @@ export function AIPlayer({ id, position, team, color, rugbyNumber }: AIPlayerPro
         setBallPosition(new THREE.Vector3(0, 0.5, 0)); // Reset to center
       }
     }
-    
-    // AI tries to score when in own try zone  
+
+    // AI tries to score when in own try zone
     if (ballCarrier === id && team === "player") {
       if (aiPosition.current.x > 45 && Math.random() < 0.01) {
         // Teammate scores!
@@ -159,9 +159,9 @@ export function AIPlayer({ id, position, team, color, rugbyNumber }: AIPlayerPro
 
     // Helper functions for rugby positioning
     function getDefensivePosition(number: number, ballPos: THREE.Vector3): number {
-      switch(number) {
+      switch (number) {
         case 11: return -12; // Left wing
-        case 14: return 12;  // Right wing
+        case 14: return 12; // Right wing
         case 12: case 13: return ballPos.z * 0.8; // Centers
         case 15: return ballPos.z * 0.3; // Fullback
         case 9: return ballPos.z * 0.2; // Scrum-half
@@ -171,12 +171,12 @@ export function AIPlayer({ id, position, team, color, rugbyNumber }: AIPlayerPro
     }
 
     function getAttackingPosition(number: number, ballPos: THREE.Vector3): number {
-      switch(number) {
+      switch (number) {
         case 11: return -10; // Left wing
-        case 14: return 10;  // Right wing
-        case 12: return -3;  // Inside center
-        case 13: return 3;   // Outside center
-        case 15: return 0;   // Fullback
+        case 14: return 10; // Right wing
+        case 12: return -3; // Inside center
+        case 13: return 3; // Outside center
+        case 15: return 0; // Fullback
         case 9: return ballPos.z * 0.1; // Scrum-half
         case 10: return ballPos.z * 0.3; // Fly-half
         default: return (Math.random() - 0.5) * 6; // Forwards
@@ -187,15 +187,17 @@ export function AIPlayer({ id, position, team, color, rugbyNumber }: AIPlayerPro
     const direction = targetPosition.current.clone().sub(aiPosition.current);
     direction.y = 0;
     direction.normalize();
-    
-    aiPosition.current.add(direction.multiplyScalar(behaviorParams.speed * delta));
-    
+
+    const moveSpeed = (behaviorParams.speed / 10) * 3 + 1; // Using the scaled speed from behaviorParams
+    aiPosition.current.add(direction.multiplyScalar(moveSpeed * delta));
+
+
     // Field boundaries
     aiPosition.current.x = Math.max(-48, Math.min(48, aiPosition.current.x));
     aiPosition.current.z = Math.max(-28, Math.min(28, aiPosition.current.z));
-    
+
     meshRef.current.position.copy(aiPosition.current);
-    
+
     // AI can catch the ball if it's close enough (both teams)
     if (!hasBall && !ruckActive) {
       const distanceToBall = aiPosition.current.distanceTo(ballPosition);
@@ -209,18 +211,18 @@ export function AIPlayer({ id, position, team, color, rugbyNumber }: AIPlayerPro
         ));
       }
     }
-    
+
     // Opponent AI can tackle the ball carrier
     if (team === "opponent" && hasBall) {
       const ballCarrierPos = ballCarrier === "player" ? playerPosition : ballPosition;
       const distanceToBallCarrier = aiPosition.current.distanceTo(ballCarrierPos);
-      
+
       if (distanceToBallCarrier < 2 && Math.random() < 0.02) { // 2% chance per frame when close
         console.log(`${id} tackles the ${ballCarrier}!`);
         setRuckActive(true, ballCarrierPos.clone());
       }
     }
-    
+
     // Move towards ruck if active
     if (ruckActive) {
       const distanceToRuck = aiPosition.current.distanceTo(ruckPosition);
@@ -239,13 +241,13 @@ export function AIPlayer({ id, position, team, color, rugbyNumber }: AIPlayerPro
           <boxGeometry args={[0.7, 0.9, 0.35]} />
           <meshLambertMaterial color={ballCarrier === id ? "#ffff00" : actualColor} />
         </mesh>
-        
+
         {/* Head */}
         <mesh castShadow position={[0, 1.9, 0]}>
           <sphereGeometry args={[0.22]} />
           <meshLambertMaterial color="#ffdbac" />
         </mesh>
-        
+
         {/* Arms */}
         <mesh castShadow position={[-0.5, 1.1, 0]}>
           <cylinderGeometry args={[0.07, 0.07, 0.7]} />
@@ -255,7 +257,7 @@ export function AIPlayer({ id, position, team, color, rugbyNumber }: AIPlayerPro
           <cylinderGeometry args={[0.07, 0.07, 0.7]} />
           <meshLambertMaterial color="#ffdbac" />
         </mesh>
-        
+
         {/* Legs */}
         <mesh castShadow position={[-0.18, 0.35, 0]}>
           <cylinderGeometry args={[0.09, 0.09, 0.7]} />
@@ -265,7 +267,7 @@ export function AIPlayer({ id, position, team, color, rugbyNumber }: AIPlayerPro
           <cylinderGeometry args={[0.09, 0.09, 0.7]} />
           <meshLambertMaterial color={ballCarrier === id ? "#ffff00" : color} />
         </mesh>
-        
+
         {/* Rugby boots */}
         <mesh castShadow position={[-0.18, 0.08, 0.12]}>
           <boxGeometry args={[0.12, 0.08, 0.25]} />
@@ -275,7 +277,7 @@ export function AIPlayer({ id, position, team, color, rugbyNumber }: AIPlayerPro
           <boxGeometry args={[0.12, 0.08, 0.25]} />
           <meshLambertMaterial color="#000000" />
         </mesh>
-        
+
         {/* Rugby number on back */}
         {rugbyNumber && (
           <mesh position={[0, 1.1, -0.2]} rotation={[0, Math.PI, 0]}>
@@ -284,7 +286,7 @@ export function AIPlayer({ id, position, team, color, rugbyNumber }: AIPlayerPro
           </mesh>
         )}
       </group>
-      
+
       {/* Ball carrier indicator for AI */}
       {ballCarrier === id && (
         <mesh position={[position[0], position[1] + 2.5, position[2]]}>

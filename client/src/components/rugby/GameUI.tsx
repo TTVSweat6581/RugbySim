@@ -21,7 +21,8 @@ export function GameUI() {
     homeScore,
     awayScore,
     awaitingConversion,
-    skipConversion
+    skipConversion,
+    conversionAttempted // Assuming this state variable is added to track conversion attempts
   } = useRugby();
 
   const { toggleMute, isMuted } = useAudio();
@@ -52,7 +53,7 @@ export function GameUI() {
             {awaitingConversion ? (
               <>
                 You're positioned for conversion kick!<br/>
-                Hold K to charge power, release to kick for 2 points<br/>
+                Hold K to charge, release to kick for 2 points<br/>
                 Game will reset after kick attempt
               </>
             ) : (
@@ -66,14 +67,14 @@ export function GameUI() {
               </>
             )}
           </div>
-          
+
           {/* Score display */}
           <div className="mt-3 text-center bg-gray-900/50 rounded p-2">
             <div className="text-lg font-bold">
               {homeTeamName} {homeScore} - {awayScore} {awayTeamName}
             </div>
           </div>
-          
+
           {/* Real-time status indicators */}
           {awaitingConversion && (
             <div className="text-sm mt-2 text-yellow-400 font-bold bg-black/50 p-2 rounded">
@@ -107,7 +108,7 @@ export function GameUI() {
               Ball Carrier: {ballCarrier} ({ballCarrier.includes("home") ? "YOUR TEAM" : "OPPONENT"})
             </div>
           )}
-          
+
           {/* Quick restart button */}
           <div className="mt-3 pt-3 border-t border-gray-600">
             <button

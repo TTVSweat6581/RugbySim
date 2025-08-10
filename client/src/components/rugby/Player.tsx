@@ -43,7 +43,8 @@ export function Player() {
     homeTeamColor,
     awaitingConversion,
     attemptConversion,
-    skipConversion
+    skipConversion,
+    updatePlayerStats
   } = useRugby();
   const { playHit, playSuccess } = useAudio();
   const [, getKeys] = useKeyboardControls<Controls>();
@@ -53,7 +54,7 @@ export function Player() {
   const lastPassTime = useRef(0);
   const lastKickTime = useRef(0);
   const lastScoreTime = useRef(0);
-  
+
   // Human-like movement animation
   const movementBob = useRef(0);
   const movementLean = useRef(new THREE.Vector3());
@@ -67,9 +68,9 @@ export function Player() {
 
     // Update ruck timer
     updateRuck(delta);
-    
+
     const keys = getKeys();
-    
+
     // Handle ruck participation
     if (ruckActive && !playerInRuck) {
       if (keys.tackle && playerPosition.distanceTo(new THREE.Vector3(0, 0, 0)) < 5) {
@@ -82,10 +83,10 @@ export function Player() {
     // Can't move during ruck if in it
     if (playerInRuck) return;
     const speed = keys.sprint ? 8 : 5;
-    
+
     // Movement based on character rotation (where player is looking)
     const moveVector = new THREE.Vector3();
-    
+
     if (keys.forward) {
       // Move forward in the direction the character is facing
       const forwardDirection = new THREE.Vector3(0, 0, -1);
@@ -116,17 +117,17 @@ export function Player() {
       moveVector.normalize();
       isMoving.current = true;
       currentSpeed.current = Math.min(currentSpeed.current + delta * 8, speed);
-      
+
       // Determine if walking or running
       isWalking.current = !keys.sprint && currentSpeed.current < 6;
       isRunning.current = keys.sprint || currentSpeed.current >= 6;
-      
+
       // Different animations for walking vs running
       if (isWalking.current) {
         // Walking animation - slower, more controlled
         movementBob.current += delta * currentSpeed.current * 0.5;
         const walkBobAmount = Math.sin(movementBob.current) * 0.05 * (currentSpeed.current / speed);
-        
+
         // Subtle lean when walking
         movementLean.current.lerp(
           moveVector.clone().multiplyScalar(0.03), 
@@ -136,7 +137,7 @@ export function Player() {
         // Running animation - faster, more dynamic
         movementBob.current += delta * currentSpeed.current * 0.8;
         const runBobAmount = Math.sin(movementBob.current) * 0.1 * (currentSpeed.current / speed);
-        
+
         // More pronounced lean when running
         const leanIntensity = keys.sprint ? 0.15 : 0.08;
         movementLean.current.lerp(
@@ -151,7 +152,7 @@ export function Player() {
       currentSpeed.current = Math.max(currentSpeed.current - delta * 12, 0);
       movementLean.current.lerp(new THREE.Vector3(0, 0, 0), delta * 8);
     }
-    
+
     velocity.current.lerp(moveVector.multiplyScalar(currentSpeed.current), delta * 10);
 
     // Update position with ground contact and human-like movement bob
@@ -165,7 +166,7 @@ export function Player() {
         bobHeight = Math.sin(movementBob.current) * 0.08 * (currentSpeed.current / speed);
       }
     }
-    
+
     const newPosition = new THREE.Vector3(
       playerPosition.x + velocity.current.x * delta,
       1 + Math.max(0, bobHeight), // Human-like vertical movement
@@ -178,15 +179,15 @@ export function Player() {
 
     setPlayerPosition(newPosition);
     meshRef.current.position.copy(newPosition);
-    
+
     // Apply player rotation and human-like movement lean
     if (meshRef.current) {
       meshRef.current.rotation.y = playerRotation;
-      
+
       // Add movement lean and sway for realistic human movement
       meshRef.current.rotation.x = movementLean.current.z * (isWalking.current ? 0.2 : 0.3);
       meshRef.current.rotation.z = -movementLean.current.x * (isWalking.current ? 0.1 : 0.2);
-      
+
       // Different sway patterns for walking vs running
       if (isMoving.current) {
         if (isWalking.current) {
@@ -231,7 +232,7 @@ export function Player() {
       }
     } else if (kickHeld) {
       setKickHeld(false);
-      
+
       if (awaitingConversion) {
         // Attempt conversion kick - this will reset the game immediately
         const successful = attemptConversion();
@@ -242,7 +243,7 @@ export function Player() {
         releaseKick(kickDirection);
         console.log("🚀 KICK RELEASED WITH POWER!");
       }
-      
+
       playHit?.();
     }
 
@@ -279,25 +280,25 @@ export function Player() {
           <boxGeometry args={[0.9, 1.1, 0.45]} />
           <meshLambertMaterial color={hasBall ? "#00ff00" : homeTeamColor} />
         </mesh>
-        
+
         {/* Jersey number on back */}
         <mesh castShadow position={[0, 1.2, -0.23]}>
           <boxGeometry args={[0.3, 0.4, 0.01]} />
           <meshLambertMaterial color="#ffffff" />
         </mesh>
-        
+
         {/* More realistic head with rugby helmet/headgear */}
         <mesh castShadow position={[0, 2.1, 0]}>
           <sphereGeometry args={[0.28]} />
           <meshLambertMaterial color="#ffdbac" />
         </mesh>
-        
+
         {/* Rugby headgear/scrum cap */}
         <mesh castShadow position={[0, 2.2, 0]}>
           <sphereGeometry args={[0.3]} />
           <meshLambertMaterial color={homeTeamColor} transparent opacity={0.7} />
         </mesh>
-        
+
         {/* More muscular arms */}
         <mesh castShadow position={[-0.65, 1.3, 0]} rotation={[0, 0, 0.2]}>
           <cylinderGeometry args={[0.12, 0.09, 0.9]} />
@@ -307,7 +308,7 @@ export function Player() {
           <cylinderGeometry args={[0.12, 0.09, 0.9]} />
           <meshLambertMaterial color="#ffdbac" />
         </mesh>
-        
+
         {/* Hands/gloves */}
         <mesh castShadow position={[-0.75, 0.7, 0]}>
           <sphereGeometry args={[0.08]} />
@@ -317,7 +318,7 @@ export function Player() {
           <sphereGeometry args={[0.08]} />
           <meshLambertMaterial color="#000000" />
         </mesh>
-        
+
         {/* More realistic muscular legs */}
         <mesh castShadow position={[-0.25, 0.4, 0]}>
           <cylinderGeometry args={[0.14, 0.11, 0.9]} />
@@ -327,7 +328,7 @@ export function Player() {
           <cylinderGeometry args={[0.14, 0.11, 0.9]} />
           <meshLambertMaterial color={hasBall ? "#00ff00" : homeTeamColor} />
         </mesh>
-        
+
         {/* Rugby socks */}
         <mesh castShadow position={[-0.25, 0.2, 0]}>
           <cylinderGeometry args={[0.11, 0.11, 0.3]} />
@@ -337,7 +338,7 @@ export function Player() {
           <cylinderGeometry args={[0.11, 0.11, 0.3]} />
           <meshLambertMaterial color="#ffffff" />
         </mesh>
-        
+
         {/* Professional rugby boots with studs */}
         <mesh castShadow position={[-0.25, 0.08, 0.18]}>
           <boxGeometry args={[0.18, 0.12, 0.35]} />
@@ -347,7 +348,7 @@ export function Player() {
           <boxGeometry args={[0.18, 0.12, 0.35]} />
           <meshLambertMaterial color="#000000" />
         </mesh>
-        
+
         {/* Boot studs */}
         <mesh castShadow position={[-0.25, 0.02, 0.15]}>
           <cylinderGeometry args={[0.02, 0.02, 0.04]} />
@@ -357,7 +358,7 @@ export function Player() {
           <cylinderGeometry args={[0.02, 0.02, 0.04]} />
           <meshLambertMaterial color="#silver" />
         </mesh>
-        
+
         {/* Shoulder pads for protection */}
         <mesh castShadow position={[-0.5, 1.7, 0]}>
           <boxGeometry args={[0.2, 0.3, 0.4]} />
@@ -368,7 +369,7 @@ export function Player() {
           <meshLambertMaterial color={homeTeamColor} />
         </mesh>
       </group>
-      
+
       {/* Ball carrier indicator */}
       {hasBall && (
         <mesh position={[0, 2.5, 0]}>
@@ -376,7 +377,7 @@ export function Player() {
           <meshLambertMaterial color="#ffff00" emissive="#ffff00" emissiveIntensity={0.3} />
         </mesh>
       )}
-      
+
       {/* Kick power indicator */}
       {kickCharging && (
         <mesh position={[0, 3.5, 0]} scale={[kickPower / 50, 0.1, 0.2]}>
@@ -384,7 +385,7 @@ export function Player() {
           <meshLambertMaterial color="#ff6600" emissive="#ff6600" emissiveIntensity={0.5} />
         </mesh>
       )}
-      
+
       {/* Try scoring indicator */}
       {canScore && hasBall && (
         <mesh position={[0, 3, 0]}>
@@ -392,7 +393,7 @@ export function Player() {
           <meshLambertMaterial color="#00ff00" emissive="#00ff00" emissiveIntensity={0.5} />
         </mesh>
       )}
-      
+
       {/* Ruck participation indicator */}
       {playerInRuck && (
         <mesh position={[0, 0.5, 0]}>

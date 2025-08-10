@@ -139,7 +139,9 @@ export function MemoryLeakPrevention() {
     
     const originalAddEventListener = EventTarget.prototype.addEventListener;
     EventTarget.prototype.addEventListener = function(type, listener, options) {
-      eventListeners.push({ element: this, event: type, handler: listener as EventListener });
+      if (listener && typeof listener === 'function') {
+        eventListeners.push({ element: this, event: type, handler: listener as EventListener });
+      }
       return originalAddEventListener.call(this, type, listener, options);
     };
 

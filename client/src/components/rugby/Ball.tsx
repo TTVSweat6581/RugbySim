@@ -21,12 +21,18 @@ export function Ball() {
     // Always update mesh position to match store
     meshRef.current.position.copy(ballPosition);
 
+    // Check if ball is in air or moving
+    const ballInAir = ballPosition.y > 0.6;
+    const { ballVelocity } = useRugby.getState();
+    
     // Apply gravity and air resistance only when needed
-    if (ballInAir || ballPosition.y > 0.6) {
-      ballVelocity.y -= 9.81 * delta;
-      ballVelocity.multiplyScalar(0.99); // Air resistance
-    } else if (ballVelocity.length() < 0.01) {
-      ballVelocity.set(0, 0, 0); // Stop micro-movements
+    if (ballInAir && ballVelocity) {
+      const newVelocity = ballVelocity.clone();
+      newVelocity.y -= 9.81 * delta;
+      newVelocity.multiplyScalar(0.99); // Air resistance
+      setBallVelocity(newVelocity);
+    } else if (ballVelocity && ballVelocity.length() < 0.01) {
+      setBallVelocity(new THREE.Vector3(0, 0, 0)); // Stop micro-movements
       return;
     }
   });
